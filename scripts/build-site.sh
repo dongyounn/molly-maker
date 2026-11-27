@@ -14,4 +14,15 @@ cat > site/_headers <<'H'
 /install.ps1
   Content-Type: text/plain; charset=utf-8
 H
+cat > site/vercel.json <<'V'
+{
+  "cleanUrls": false,
+  "headers": [
+    { "source": "/(.*)", "headers": [ { "key": "Cache-Control", "value": "no-cache" }, { "key": "X-Content-Type-Options", "value": "nosniff" } ] },
+    { "source": "/install.sh", "headers": [ { "key": "Content-Type", "value": "text/plain; charset=utf-8" } ] },
+    { "source": "/install.ps1", "headers": [ { "key": "Content-Type", "value": "text/plain; charset=utf-8" } ] },
+    { "source": "/kit.zip", "headers": [ { "key": "Content-Type", "value": "application/zip" } ] }
+  ]
+}
+V
 echo "만들었어요: site/ ($(ls site | tr '\n' ' '), kit.zip $(wc -c < site/kit.zip | tr -d ' ') 바이트)"
