@@ -13,7 +13,7 @@ case "$TOOL" in
           claude -p "$PROMPT" --model sonnet --allowedTools "Read,Write,Edit,Bash,Glob,Grep" --output-format text > "$W/agent.log" 2>&1 ;;
   codex)  # 내 개인 스킬·지침이 섞이지 않게 홈 폴더를 비운다(로그인 정보만 임시로 복사했다가 지운다)
           ISO="$(mktemp -d)"; mkdir -p "$ISO/.codex"; cp "$HOME/.codex/auth.json" "$ISO/.codex/auth.json"; chmod 600 "$ISO/.codex/auth.json"
-          HOME="$ISO" CODEX_HOME="$ISO/.codex" codex exec --skip-git-repo-check --full-auto "$PROMPT" > "$W/agent.log" 2>&1; rm -rf "$ISO" ;;
+          HOME="$ISO" CODEX_HOME="$ISO/.codex" codex exec --skip-git-repo-check --sandbox workspace-write "$PROMPT" > "$W/agent.log" 2>&1; rm -rf "$ISO" ;;
 esac
 echo "에이전트 종료 코드 $? , $(( $(date +%s) - START ))초, 작업 폴더 $W"
 P="$(ls -d "$W"/output/*/ 2>/dev/null | head -1)"
