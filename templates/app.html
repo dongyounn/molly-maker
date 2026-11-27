@@ -54,6 +54,12 @@ if (location.hash === "#test") {
   if (tests.length === 0) fails.push("점검 항목이 하나도 없어요");
   document.title = fails.length ? "TEST FAIL: " + fails.join(" / ") : "TEST PASS (" + tests.length + "개)";
   localStorage.removeItem(APP_KEY);
+  // 사용자가 직접 볼 수 있게 화면 맨 위에 결과를 보여 준다(주소 끝에 #test 를 붙여 열면 보여요)
+  const b = document.createElement("div");
+  b.id = "test-banner";
+  b.style.cssText = "position:sticky;top:0;z-index:99;padding:12px 16px;font-weight:700;color:#fff;background:" + (fails.length ? "#c0362c" : "#13795b");
+  b.textContent = fails.length ? "자동 점검 실패: " + fails.join(" / ") : "자동 점검 통과 (" + tests.length + "개 확인)";
+  document.body.prepend(b);
 }
 </script>
 </body>
