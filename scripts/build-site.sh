@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf site; mkdir -p site
 cp site-src/index.html site-src/install.sh site-src/install.ps1 site/
-zip -qr site/kit.zip AGENTS.md CLAUDE.md README.md docs scripts templates examples -x '*.DS_Store'
+zip -qr site/kit.zip AGENTS.md CLAUDE.md README.md .claude .agents docs scripts templates examples -x '*.DS_Store'
 cat > site/_headers <<'H'
 /*
   Cache-Control: no-cache

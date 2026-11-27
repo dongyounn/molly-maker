@@ -24,6 +24,7 @@ OUT="$(HOME="$T/home" PATH="$T/bin:/usr/bin:/bin:/opt/homebrew/bin" bash -c "$CM
 [ $RC = 0 ]; ok "붙여넣은 명령이 성공(종료 0)" $?
 D="$T/home/molly-work/molly-maker"
 [ -f "$D/AGENTS.md" ] && [ -f "$D/templates/app.html" ] && [ -x "$D/scripts/verify.sh" -o -f "$D/scripts/verify.sh" ]; ok "키트가 폴더에 풀림" $?
+[ -f "$D/.claude/skills/molly/SKILL.md" ] && [ -f "$D/.agents/skills/molly/SKILL.md" ]; ok "Claude·Codex용 몰리 스킬이 키트에 들어 있음" $?
 S="$(ls "$D"/specs/spec-*.md 2>/dev/null | head -1)"; [ -n "$S" ] && cmp -s "$S" "$SPEC_FILE"; ok "명세서가 원본과 한 글자도 다르지 않게 저장됨(한글·따옴표 포함)" $?
 [ -f "$T/arg1" ] && cmp -s "$T/arg1" <(printf '%s' "$(cat "$SPEC_FILE")"); ok "claude 에 명세서가 첫 인자로 넘어감" $?
 [ "$(cat "$T/cwd" 2>/dev/null)" = "$D" ] || [ "$(cd "$(cat "$T/cwd")" 2>/dev/null && pwd -P)" = "$(cd "$D" && pwd -P)" ]; ok "claude 가 키트 폴더에서 실행됨" $?
@@ -36,6 +37,9 @@ OUT="$(HOME="$T/home2" PATH="/usr/bin:/bin" bash -c "$CMD" 2>&1)"; RC=$?
 [ $RC = 0 ] && printf '%s' "$OUT" | grep -q 'claude.ai/install.sh' && [ -f "$T/home2/molly-work/molly-maker/AGENTS.md" ]; ok "Claude/Codex 없으면 설치 안내만 하고 키트는 준비" $?
 # 사이트 주소 없이 실행하면 안내
 OUT="$(HOME="$T/home" bash "$HERE/site-src/install.sh" 2>&1)"; [ $? != 0 ] && printf '%s' "$OUT" | grep -q '사이트 주소'; ok "주소 없이 실행하면 안내하고 멈춤" $?
+# 명세 만들기 페이지의 자동 점검(브라우저가 있을 때): 버튼을 눌러 5레벨·명세서·명령 생성까지
+CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+if [ -x "$CH" ]; then R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=9000 --dump-dom "file://$HERE/site/index.html#test" 2>/dev/null | grep -o '<title>[^<]*')"; [ "$R" = "<title>TEST PASS" ]; ok "명세 만들기 페이지 자동 점검(게임 5레벨·명세서·명령 생성)" $?; fi
 # 공개될 파일에 개인정보·개인 저장소 주소가 없다
 U="$(mktemp -d)"; unzip -q site/kit.zip -d "$U"
 ! grep -rIqE 'shindongyun|dongyun|dongyoun|/Users/dong|100\.79\.116|@gmail|ptkorea|molly-adk' "$U" site/index.html site/install.sh site/install.ps1; ok "공개될 파일에 개인정보·개인 저장소 주소 없음" $?
