@@ -36,5 +36,5 @@ fi
 [ "${MOLLY_NO_LAUNCH:-}" = 1 ] && { say "(실행은 건너뜀: MOLLY_NO_LAUNCH=1)"; exit 0; }
 say "③ $TOOL 을 열어요. 폴더를 믿을지 물으면 '예'를 고르세요."
 cd "$DEST" || exit 1
-[ -r /dev/tty ] && exec </dev/tty
+if [ -r /dev/tty ]; then { exec </dev/tty; } 2>/dev/null || true; fi
 if [ -n "$F" ]; then exec "$TOOL" "$(cat "$F")"; else exec "$TOOL"; fi
