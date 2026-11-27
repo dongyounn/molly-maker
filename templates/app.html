@@ -31,36 +31,61 @@ table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--li
   <div class="card" id="main-card"></div>
   <p class="small" id="foot">이 화면의 내용은 내 브라우저 안에만 저장돼요. 다른 곳으로 보내지 않아요.</p>
 </main>
+<!-- (1) 오류 안내 띠: 제품 코드가 깨져도 사용자가 "문제가 생겼다"는 걸 알 수 있게 한다. 지우지 않는다. -->
 <script>
-// ===== [바꿀 곳] 제품 동작 =====
+window.addEventListener("error", function (e) {
+  var d = document.createElement("div");
+  d.style.cssText = "position:sticky;top:0;z-index:99;padding:12px 16px;font-weight:700;color:#fff;background:#c0362c";
+  d.textContent = "문제가 생겼어요: " + (e.message || "알 수 없는 오류") + " (만든 사람에게 이 글을 알려 주세요)";
+  (document.body || document.documentElement).prepend(d);
+  if (location.hash === "#test") document.title = "TEST FAIL: 스크립트 오류 - " + (e.message || "");
+});
+</script>
+
+<!-- (2) 제품 동작: [바꿀 곳] 여기에 제품 코드를 쓴다. 전역 이름 `molly` 는 아래 점검 틀이 쓰니 피한다. -->
+<script>
 const APP_KEY = "molly-maker:제품이름"; // localStorage 키(제품 이름을 붙인다)
-const store = { get(){ try{return JSON.parse(localStorage.getItem(APP_KEY)||"null")}catch{return null} }, set(v){ localStorage.setItem(APP_KEY,JSON.stringify(v)) }, clear(){ localStorage.removeItem(APP_KEY) } };
+const store = { get(){ try{return JSON.parse(localStorage.getItem(APP_KEY)||"null")}catch(e){return null} }, set(v){ localStorage.setItem(APP_KEY,JSON.stringify(v)) }, clear(){ localStorage.removeItem(APP_KEY) } };
+// [바꿀 곳] 명세서의 '넣는 것'에 맞는 화면과 동작
+</script>
 
-// ===== 자동 점검 틀 (index.html#test 로 열면 실행) =====
-// 규칙: 함수를 직접 부르지 말고, 화면의 실제 입력칸과 버튼을 눌러서 확인한다.
-// 사용: tests.push({name:"월급 300 → 실수령액 표시", run(){ type("#salary","3000000"); click("#calc"); expect(text("#result").includes("2,"),"결과가 비어 있어요"); }});
-const tests = [];
-const $ = s => document.querySelector(s);
-const type = (s,v) => { const e=$(s); if(!e) throw new Error("입력칸을 찾을 수 없어요: "+s); e.value=v; e.dispatchEvent(new Event("input",{bubbles:true})); e.dispatchEvent(new Event("change",{bubbles:true})); };
-const click = s => { const e=$(s); if(!e) throw new Error("버튼을 찾을 수 없어요: "+s); e.click(); };
-const text = s => { const e=$(s); if(!e) throw new Error("화면 요소를 찾을 수 없어요: "+s); return e.textContent; };
-const expect = (cond,msg) => { if(!cond) throw new Error(msg||"기대와 달라요"); };
-// ===== [바꿀 곳] 위에 tests.push(...) 로 핵심 동작과 명세서의 성공 기준을 넣는다 =====
+<!-- (3) 점검 틀: 지우거나 고치지 않는다. 모든 도구가 `molly` 안에 있어서 제품 코드와 이름이 겹치지 않는다. -->
+<script>
+window.molly = (function () {
+  var list = [];
+  var q = function (s) { var e = document.querySelector(s); if (!e) throw new Error("화면에서 찾을 수 없어요: " + s); return e; };
+  return {
+    test: function (name, fn) { list.push({ name: name, fn: fn }); },
+    type: function (s, v) { var e = q(s); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); },
+    click: function (s) { q(s).click(); },
+    submit: function (s) { var f = q(s); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true })); },
+    text: function (s) { return q(s).textContent; },
+    expect: function (cond, msg) { if (!cond) throw new Error(msg || "기대와 달라요"); },
+    run: function () {
+      if (location.hash !== "#test") return;
+      localStorage.removeItem(typeof APP_KEY === "string" ? APP_KEY : "");
+      var fails = [];
+      if (list.length === 0) fails.push("점검 항목이 하나도 없어요");
+      list.forEach(function (t) { try { t.fn(); } catch (e) { fails.push(t.name + ": " + e.message); } });
+      if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY);
+      document.title = fails.length ? "TEST FAIL: " + fails.join(" / ") : "TEST PASS (" + list.length + "개)";
+      var b = document.createElement("div");
+      b.id = "test-banner";
+      b.style.cssText = "position:sticky;top:0;z-index:99;padding:12px 16px;font-weight:700;color:#fff;background:" + (fails.length ? "#c0362c" : "#13795b");
+      b.textContent = fails.length ? "자동 점검 실패: " + fails.join(" / ") : "자동 점검 통과 (" + list.length + "개 확인)";
+      document.body.prepend(b);
+    }
+  };
+})();
+</script>
 
-if (location.hash === "#test") {
-  localStorage.removeItem(APP_KEY);
-  const fails = [];
-  for (const t of tests) { try { t.run(); } catch (e) { fails.push(t.name + ": " + e.message); } }
-  if (tests.length === 0) fails.push("점검 항목이 하나도 없어요");
-  document.title = fails.length ? "TEST FAIL: " + fails.join(" / ") : "TEST PASS (" + tests.length + "개)";
-  localStorage.removeItem(APP_KEY);
-  // 사용자가 직접 볼 수 있게 화면 맨 위에 결과를 보여 준다(주소 끝에 #test 를 붙여 열면 보여요)
-  const b = document.createElement("div");
-  b.id = "test-banner";
-  b.style.cssText = "position:sticky;top:0;z-index:99;padding:12px 16px;font-weight:700;color:#fff;background:" + (fails.length ? "#c0362c" : "#13795b");
-  b.textContent = fails.length ? "자동 점검 실패: " + fails.join(" / ") : "자동 점검 통과 (" + tests.length + "개 확인)";
-  document.body.prepend(b);
-}
+<!-- (4) 이 제품의 점검: [바꿀 곳] 함수를 직접 부르지 말고 화면의 입력칸·버튼을 눌러 확인한다. 명세서의 '성공 기준'을 꼭 넣는다. 마지막 줄 molly.run() 은 지우지 않는다. -->
+<script>
+// 예: molly.test("월급 300만 원 → 국민연금 135,000원", function () {
+//   molly.type("#salary", "3000000"); molly.click("#calc");
+//   molly.expect(molly.text("#result").includes("135,000"), "국민연금 금액이 달라요");
+// });
+molly.run();
 </script>
 </body>
 </html>
