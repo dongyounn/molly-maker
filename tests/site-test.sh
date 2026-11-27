@@ -36,4 +36,8 @@ OUT="$(HOME="$T/home2" PATH="/usr/bin:/bin" bash -c "$CMD" 2>&1)"; RC=$?
 [ $RC = 0 ] && printf '%s' "$OUT" | grep -q 'claude.ai/install.sh' && [ -f "$T/home2/molly-work/molly-maker/AGENTS.md" ]; ok "Claude/Codex 없으면 설치 안내만 하고 키트는 준비" $?
 # 사이트 주소 없이 실행하면 안내
 OUT="$(HOME="$T/home" bash "$HERE/site-src/install.sh" 2>&1)"; [ $? != 0 ] && printf '%s' "$OUT" | grep -q '사이트 주소'; ok "주소 없이 실행하면 안내하고 멈춤" $?
+# 공개될 파일에 개인정보·개인 저장소 주소가 없다
+U="$(mktemp -d)"; unzip -q site/kit.zip -d "$U"
+! grep -rIqE 'shindongyun|dongyun|dongyoun|/Users/dong|100\.79\.116|@gmail|ptkorea|molly-adk' "$U" site/index.html site/install.sh site/install.ps1; ok "공개될 파일에 개인정보·개인 저장소 주소 없음" $?
+rm -rf "$U"
 echo ""; echo "통과 $PASS / 실패 $FAILN"; [ "$FAILN" = 0 ]

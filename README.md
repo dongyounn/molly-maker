@@ -23,4 +23,4 @@
 
 ## 개발자라면
 - 지침은 `AGENTS.md`(Claude Code는 `CLAUDE.md`가 이를 가져와요). 제품 틀은 `templates/app.html`, 자동 점검은 `scripts/verify.sh`(Mac)·`scripts/verify.ps1`(Windows), 인수 시험은 `tests/e2e.sh`예요.
-- 몰리 메이커는 [molly-adk](https://github.com/dongyounn/molly-adk)의 비개발자용 파생이에요(개발자용 도구 상자는 그쪽).
+- 몰리 메이커는 개발자용 도구 상자 molly-adk의 비개발자용 파생이에요.
