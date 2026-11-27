@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>몰리 마을 — 말로 만드는 모험</title>
+<title>몰리 메이커 — 말로 앱 만들기</title>
 <style>
 :root{--bg:#10172a;--card:#1b2542;--ink:#f3f6ff;--sub:#9fb0d8;--acc:#ffb703;--ok:#3ddc97;--bad:#ff6b6b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;line-height:1.55}
@@ -26,6 +26,8 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid #34426f;
 .badges{display:flex;flex-wrap:wrap;gap:8px}.badge{background:#0d1330;border-radius:20px;padding:6px 12px;font-size:13px}
 .say{background:#0d1330;border-radius:12px;padding:12px;margin:8px 0;white-space:pre-wrap}
 .tag{color:var(--acc);font-weight:700}
+.tabbtn{background:#0d1330;color:var(--sub);border:2px solid #34426f;border-radius:20px;padding:8px 14px;cursor:pointer;font-size:14px}.tabbtn.on{background:var(--acc);color:#1a1200;border-color:var(--acc);font-weight:700}
+details{margin:10px 0;color:var(--ink)}summary{cursor:pointer;font-weight:700}code{background:#0d1330;padding:2px 6px;border-radius:6px;font-size:12px}
 label{display:block;margin:14px 0 4px;font-weight:700}.hint{color:var(--sub);font-size:13px;font-weight:400}
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{display:flex;align-items:center;gap:6px;margin:0;font-weight:400;background:#0d1330;border:2px solid #34426f;border-radius:20px;padding:8px 12px;cursor:pointer}
 input[type=text],select{width:100%;border-radius:12px;border:2px solid #34426f;background:#0d1330;color:var(--ink);padding:10px;font-size:15px}
@@ -225,8 +227,32 @@ function card(){
 - 참고할 것: ${v("ref")}
 ${notes.length?"\n## 몰리가 먼저 확인할 것\n"+notes.map(n=>"- "+n).join("\n")+"\n":""}`;
  S.card=true;S.idea=t;save();head();
- $("#app").innerHTML=`<div class="card"><h1>🏆 명세서 완성!</h1><p>이 글을 그대로 몰리에게 보내면 돼요. (Claude Code에서 <b>/maker</b> 하고 붙여넣기) 비워 둔 칸은 몰리가 추천으로 정해요.</p><div class="say" id="say"></div><button class="btn" onclick="copy()">복사하기</button><button class="btn ghost" onclick="download()">파일(.md)로 저장</button><button class="btn ghost" onclick="finale()">수정하러 돌아가기</button><button class="btn ghost" onclick="map()">지도로</button></div>`;
+ $("#app").innerHTML=`<div class="card"><h1>🏆 명세서 완성!</h1>
+ <h2>1. 터미널에 붙여넣기만 하면 만들어져요</h2>
+ <p class="hint" style="color:var(--sub)">먼저 컴퓨터에 <b>Claude Code</b>(또는 Codex)가 설치돼 있고 로그인돼 있어야 해요. 아직이라면 아래 "처음이라면"을 보세요.</p>
+ <div><button class="tabbtn on" data-t="mac" onclick="setTab('mac')">Mac / Linux</button> <button class="tabbtn" data-t="win" onclick="setTab('win')">Windows</button></div>
+ <div class="say" id="cmdbox" style="word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:12px;max-height:140px;overflow:auto"></div>
+ <button class="btn" onclick="copyCmd()">명령 복사하기</button><p id="copied" style="color:var(--ok)"></p>
+ <details><summary>이 명령은 무엇을 하나요? (보고 붙여넣으세요)</summary><p style="color:var(--sub)">① 컴퓨터에 <code>molly-work/molly-maker</code> 폴더를 만들어요 ② 이 사이트에서 몰리 메이커 키트를 받아 그 폴더에 풀어요 ③ 방금 만든 명세서를 파일로 저장해요 ④ 그 폴더에서 Claude Code(없으면 Codex)를 열고 명세서를 넘겨요. 인터넷에는 이 사이트에서 키트를 받는 것 말고 보내는 것이 없어요. 명세서는 명령 안에 들어 있고 우리 서버로 가지 않아요.</p></details>
+ <details><summary>처음이라면: Claude Code 설치</summary><p style="color:var(--sub)">Mac: 터미널에 <code>curl -fsSL https://claude.ai/install.sh | bash</code> / Windows: PowerShell에 <code>irm https://claude.ai/install.ps1 | iex</code> 입력 후 <code>claude</code>를 실행해 브라우저로 로그인하세요. (Claude 유료 계정 필요)</p></details>
+ <h2>2. 명세서 글만 필요하다면</h2>
+ <div class="say" id="say"></div><button class="btn ghost" onclick="copy()">명세서 글 복사</button><button class="btn ghost" onclick="download()">파일(.md)로 저장</button><button class="btn ghost" id="editBtn" onclick="finale()">수정하러 돌아가기</button><button class="btn ghost" onclick="map()">지도로</button></div>`;
+ showCmd();
  $("#say").textContent=t;}
+// ===== 터미널에 붙여넣을 명령 만들기 =====
+const b64 = t => btoa(unescape(encodeURIComponent(t)));
+const siteBase = () => { const q=new URLSearchParams(location.search).get("base"); if(q) return q.replace(/\/$/,""); return /^https?:/.test(location.protocol)?location.origin:"https://(사이트-주소)"; };
+function commands(spec){
+  const base=siteBase(), e=b64(spec);
+  return {
+    mac:`curl -fsSL ${base}/install.sh | MOLLY_BASE='${base}' MOLLY_SPEC='${e}' bash`,
+    win:`$env:MOLLY_BASE='${base}'; $env:MOLLY_SPEC='${e}'; iwr "${base}/install.ps1" -UseBasicParsing -OutFile "$env:TEMP\\molly-install.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\\molly-install.ps1"`
+  };
+}
+let cmdTab="mac";
+function showCmd(){ const c=commands(S.idea); $("#cmdbox").textContent=c[cmdTab]; document.querySelectorAll(".tabbtn").forEach(b=>b.classList.toggle("on",b.dataset.t===cmdTab)); }
+function setTab(t){cmdTab=t;showCmd();}
+function copyCmd(){const t=commands(S.idea)[cmdTab];(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();});$("#copied").textContent="복사했어요! 터미널에 붙여넣고 Enter를 누르세요.";}
 function download(){const b=new Blob([S.idea],{type:"text/markdown;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="아이디어명세서.md";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);}
 function copy(){const t=S.idea;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();});}
 function reset(){if(confirm("진행 상황을 지우고 처음부터 할까요?")){S={done:[],best:{},card:false,idea:""};save();map();}}
@@ -252,9 +278,10 @@ if(location.hash==="#test"){ // 자동 시험: 화면의 버튼을 실제로 눌
   click(".btn");
   const spec=$("#say").textContent;
   const specOk=["# 아이디어 명세서: 월급 계산기","- 넣는 것: 월급, 부양가족 수","- 쓰는 곳: 휴대폰, 컴퓨터","- 쓰는 사람: 회사 팀원(사내)","## 몰리가 먼저 확인할 것","개인 계정","- 규칙·계산 방식: (비워 둠"].every(x=>spec.includes(x));
-  click(".btn.ghost:nth-of-type(3)");const kept=$("#s_name").value==="월급 계산기"; // 수정하러 돌아가기: 입력 유지
+  const cmdOk=(()=>{const c=commands(S.idea);const m=c.mac.match(/MOLLY_SPEC=\'([^\']+)\'/);return !!m && decodeURIComponent(escape(atob(m[1])))===S.idea && c.win.indexOf("$env:MOLLY_BASE=")===0 && c.win.indexOf("$env:MOLLY_SPEC=")>0 && c.mac.indexOf("/install.sh")>0;})();
+  click("#editBtn");const kept=$("#s_name").value==="월급 계산기"; // 수정하러 돌아가기: 입력 유지
   const rounds=Q.reduce((n,l)=>n+l.rounds.length,0);
-  document.title="TEST "+(S.done.length===5&&xp()===total&&specOk&&kept&&mixed?"PASS":"FAIL:"+S.done.length+"/"+xp()+"/"+total+"/spec="+specOk+"/kept="+kept+"/mixed="+mixed);
+  document.title="TEST "+(S.done.length===5&&xp()===total&&specOk&&kept&&mixed&&cmdOk?"PASS":"FAIL:"+S.done.length+"/"+xp()+"/"+total+"/spec="+specOk+"/kept="+kept+"/mixed="+mixed);
  }catch(e){document.title="TEST ERROR "+e.message;}}
 </script>
 </body>

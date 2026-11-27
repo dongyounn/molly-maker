@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# 사이트 흉내 시험: site/ 를 이 컴퓨터의 임시 서버로 열고, 페이지가 만들어 주는 것과 같은 명령을 빈 HOME 에서 실행한다.
+# 진짜 claude 대신 가짜 claude(받은 글을 기록만 함)를 써서 설치·명세서 전달까지만 확인한다.
+set -u
+HERE="$(cd "$(dirname "$0")/.." && pwd)"; cd "$HERE"
+bash scripts/build-site.sh >/dev/null || { echo "FAIL: 사이트 빌드"; exit 1; }
+T="$(mktemp -d)"; trap 'kill $SRV 2>/dev/null; rm -rf "$T"' EXIT
+python3 -u -m http.server 0 --directory site --bind 127.0.0.1 >"$T/srv.log" 2>&1 & SRV=$!
+for _ in $(seq 1 30); do PORT="$(grep -o 'port [0-9]*' "$T/srv.log" | grep -o '[0-9]*' | head -1)"; [ -n "$PORT" ] && break; sleep 0.2; done
+[ -n "${PORT:-}" ] || { echo "FAIL: 임시 서버가 안 떴어요"; exit 1; }
+BASE="http://127.0.0.1:$PORT"; PASS=0; FAILN=0
+ok() { if [ "$2" = 0 ]; then echo "PASS $1"; PASS=$((PASS+1)); else echo "FAIL $1"; FAILN=$((FAILN+1)); fi; }
+mkdir -p "$T/bin" "$T/home"
+cat > "$T/bin/claude" <<'F'
+#!/usr/bin/env bash
+pwd > "$FAKE_OUT/cwd"; printf '%s' "$1" > "$FAKE_OUT/arg1"
+F
+chmod +x "$T/bin/claude"; export FAKE_OUT="$T"
+SPEC_FILE="examples/specs/02-event-signup.md"
+B64="$(base64 < "$SPEC_FILE" | tr -d '\n')"
+CMD="curl -fsSL $BASE/install.sh | MOLLY_BASE='$BASE' MOLLY_SPEC='$B64' bash"
+# 1회차
+OUT="$(HOME="$T/home" PATH="$T/bin:/usr/bin:/bin:/opt/homebrew/bin" bash -c "$CMD" 2>&1)"; RC=$?
+[ $RC = 0 ]; ok "붙여넣은 명령이 성공(종료 0)" $?
+D="$T/home/molly-work/molly-maker"
+[ -f "$D/AGENTS.md" ] && [ -f "$D/templates/app.html" ] && [ -x "$D/scripts/verify.sh" -o -f "$D/scripts/verify.sh" ]; ok "키트가 폴더에 풀림" $?
+S="$(ls "$D"/specs/spec-*.md 2>/dev/null | head -1)"; [ -n "$S" ] && cmp -s "$S" "$SPEC_FILE"; ok "명세서가 원본과 한 글자도 다르지 않게 저장됨(한글·따옴표 포함)" $?
+[ -f "$T/arg1" ] && cmp -s "$T/arg1" <(printf '%s' "$(cat "$SPEC_FILE")"); ok "claude 에 명세서가 첫 인자로 넘어감" $?
+[ "$(cat "$T/cwd" 2>/dev/null)" = "$D" ] || [ "$(cd "$(cat "$T/cwd")" 2>/dev/null && pwd -P)" = "$(cd "$D" && pwd -P)" ]; ok "claude 가 키트 폴더에서 실행됨" $?
+# 2회차: 만든 제품이 남고, 다시 해도 성공
+mkdir -p "$D/output/old"; echo keep > "$D/output/old/index.html"
+OUT="$(HOME="$T/home" PATH="$T/bin:/usr/bin:/bin:/opt/homebrew/bin" bash -c "$CMD" 2>&1)"; [ $? = 0 ] && [ "$(cat "$D/output/old/index.html")" = keep ]; ok "다시 실행해도 성공하고 만든 제품(output)이 지워지지 않음" $?
+# Claude/Codex 가 없을 때: 설치 안내 후 정상 종료, 키트와 명세서는 준비됨
+rm -rf "$T/home2"; mkdir -p "$T/home2"
+OUT="$(HOME="$T/home2" PATH="/usr/bin:/bin" bash -c "$CMD" 2>&1)"; RC=$?
+[ $RC = 0 ] && printf '%s' "$OUT" | grep -q 'claude.ai/install.sh' && [ -f "$T/home2/molly-work/molly-maker/AGENTS.md" ]; ok "Claude/Codex 없으면 설치 안내만 하고 키트는 준비" $?
+# 사이트 주소 없이 실행하면 안내
+OUT="$(HOME="$T/home" bash "$HERE/site-src/install.sh" 2>&1)"; [ $? != 0 ] && printf '%s' "$OUT" | grep -q '사이트 주소'; ok "주소 없이 실행하면 안내하고 멈춤" $?
+echo ""; echo "통과 $PASS / 실패 $FAILN"; [ "$FAILN" = 0 ]
