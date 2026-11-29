@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>작은 웹 도구, 만들어 드려요 — 몰리 메이커</title>
+<style>
+:root{--bg:#10172a;--card:#1b2542;--ink:#f3f6ff;--sub:#9fb0d8;--acc:#ffb703;--ok:#3ddc97;--line:#34426f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:24px;margin:8px 0}h2{font-size:18px;margin:28px 0 8px;color:var(--acc)}p{margin:6px 0}.sub{color:var(--sub)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.ex{display:block;background:#0d1330;border:2px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);text-decoration:none}
+.ex b{display:block;font-size:16px}.ex small{color:var(--sub)}.ex:hover{border-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.btn{display:block;text-align:center;background:var(--acc);color:#1a1200;border-radius:12px;padding:14px;font-weight:700;text-decoration:none;margin:12px 0}
+.tag{display:inline-block;background:#0d1330;border-radius:20px;padding:2px 10px;font-size:13px;color:var(--sub)}
+ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
+.warn{border-left:4px solid var(--acc);background:#0d1330;padding:10px 12px;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./" style="color:var(--sub)">← 몰리 메이커 처음으로</a></p>
+<h1>엑셀로 하던 작은 일, 파일 하나로 만들어 드려요</h1>
+<p class="sub">견적서, 방문 접수, 재고표, 급여 계산, 회비 정산…<br>설치도 서버도 필요 없어요. 만들어진 파일을 더블클릭하면 브라우저에서 바로 열려요.</p>
+
+<h2>이런 걸 만들 수 있어요 (직접 눌러 보세요)</h2>
+<div class="grid">
+  <a class="ex" href="examples/g1-quote/"><b>견적서 만들기</b><small>품목을 넣으면 합계·부가세, 인쇄(PDF)</small></a>
+  <a class="ex" href="examples/g2-visit/"><b>방문 접수 목록</b><small>오늘 온 손님과 처리 체크</small></a>
+  <a class="ex" href="examples/g3-stock/"><b>재고 부족 알림표</b><small>부족한 품목만 빨갛게</small></a>
+  <a class="ex" href="examples/g4-wage/"><b>알바 급여 계산기</b><small>한 달 급여와 주휴수당 안내</small></a>
+  <a class="ex" href="examples/g5-split/"><b>모임 회비 정산</b><small>누가 누구에게 얼마 보낼지</small></a>
+  <a class="ex" href="examples/g6-links/"><b>내 링크 모음 페이지</b><small>소개와 링크를 한 페이지로</small></a>
+</div>
+<p class="sub">위 예시는 모두 같은 방식으로 만들었어요. 입력한 내용은 <b>내 브라우저 안에만</b> 저장되고, 다른 곳으로 보내지 않아요.</p>
+
+<h2>어떻게 진행되나요</h2>
+<div class="card">
+<ol style="padding-left:20px;margin:0">
+<li><b>명세서 작성</b>: <a href="./" style="color:var(--acc)">몰리 마을 게임</a>으로 5분이면 돼요. 막히면 한 줄만 보내 주셔도 정리해 드려요.</li>
+<li><b>시연본 확인</b>: 만들어서 먼저 보여 드려요(가짜 데이터로).</li>
+<li><b>마음에 들면 결제</b>: 시연본이 마음에 안 들면 결제하지 않으셔도 돼요.</li>
+<li><b>납품</b>: 파일 1개(<code>index.html</code>)와 사용법 3줄. 수정 1회 포함.</li>
+</ol>
+</div>
+
+<h2>가격 (시험 가격, 변경될 수 있어요)</h2>
+<div class="card">
+<table>
+<tr><th>종류</th><th>예</th><th>가격</th></tr>
+<tr><td>간단</td><td>입력 → 계산 한 화면</td><td>30,000원</td></tr>
+<tr><td>보통</td><td>목록·저장·인쇄가 있는 도구</td><td>70,000원</td></tr>
+<tr><td>복잡</td><td>화면이 여러 개, 파일 읽기 포함</td><td>150,000원부터(협의)</td></tr>
+</table>
+<p class="sub" style="margin-top:8px">디자인(로고, 색, 문구)을 우리 가게에 맞추는 건 추가 비용이 있을 수 있어요.</p>
+</div>
+
+<h2>꼭 알아 두세요 (못 하는 것)</h2>
+<div class="warn">
+<ul>
+<li><b>로그인, 회원가입, 결제, 서버·DB, 여러 사람이 동시에 쓰는 것</b>은 만들 수 없어요. 대신 "혼자 쓰는 한 화면 버전"으로 줄여 드려요.</li>
+<li>데이터는 <b>쓰는 컴퓨터의 브라우저에만</b> 저장돼요. 브라우저 기록을 지우거나 컴퓨터를 바꾸면 사라질 수 있어요.</li>
+<li>계산 도구는 <b>참고용</b>이에요. 세금·급여·법률처럼 책임이 따르는 계산의 정확성은 보증하지 않아요. 중요한 곳에는 전문가 확인을 받으세요.</li>
+<li>직원·고객 개인정보는 시연 단계에서 <b>가짜 데이터</b>로 해요.</li>
+</ul>
+</div>
+
+<h2>문의하기</h2>
+<div class="card" id="contact"><p class="sub">문의 채널을 준비하고 있어요.</p></div>
+<script>
+// 운영자가 문의 채널(오픈채팅 링크나 이메일)을 정하면 여기에 넣는다. 비어 있으면 "준비 중"으로 보인다.
+const CONTACT = { label: "", url: "" };
+if (CONTACT.url) document.getElementById("contact").innerHTML = '<a class="btn" href="' + CONTACT.url + '">' + (CONTACT.label || "문의하기") + '</a><p class="sub">명세서가 있으면 함께 보내 주세요.</p>';
+</script>
+<p class="sub" style="margin-top:28px;font-size:13px">몰리 메이커는 AI로 도구를 만들고 사람이 확인해서 납품해요. 이 서비스는 시험 운영 중이에요.</p>
+</main>
+</body>
+</html>

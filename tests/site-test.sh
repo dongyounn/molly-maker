@@ -40,6 +40,12 @@ OUT="$(HOME="$T/home" bash "$HERE/site-src/install.sh" 2>&1)"; [ $? != 0 ] && pr
 # 명세 만들기 페이지의 자동 점검(브라우저가 있을 때): 버튼을 눌러 5레벨·명세서·명령 생성까지
 CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 if [ -x "$CH" ]; then R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=9000 --dump-dom "file://$HERE/site/index.html#test" 2>/dev/null | grep -o '<title>[^<]*')"; [ "$R" = "<title>TEST PASS" ]; ok "명세 만들기 페이지 자동 점검(게임 5레벨·명세서·명령 생성)" $?; fi
+# 예시 6개와 서비스 페이지: 각 예시의 자동 점검, 외부 호출 없음, 링크가 실제 파일을 가리킴
+if [ -x "$CH" ]; then
+  for d in site/examples/*/; do n=$(basename "$d"); R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=9000 --dump-dom "file://$HERE/${d}index.html#test" 2>/dev/null | grep -o '<title>[^<]*')"; case "$R" in "<title>TEST PASS"*) true ;; *) false ;; esac; ok "예시 $n 자동 점검" $?; done
+fi
+for d in site/examples/*/; do ! grep -Eqi '(src|href)="https?://|fetch\(|XMLHttpRequest' "${d}index.html"; done; ok "예시에 인터넷 호출 없음" $?
+MISS=0; for l in $(grep -o 'href="examples/[^"]*"' site/service.html | sed 's/href="//;s/"//'); do [ -f "site/${l}index.html" ] || MISS=1; done; ok "서비스 페이지의 예시 링크가 모두 실제 파일" $MISS
 # 공개될 파일에 개인정보·개인 저장소 주소가 없다
 U="$(mktemp -d)"; unzip -q site/kit.zip -d "$U"
 ! grep -rIqE 'shindongyun|dongyun|dongyoun|/Users/dong|100\.79\.116|@gmail|ptkorea|molly-adk' "$U" site/index.html site/install.sh site/install.ps1; ok "공개될 파일에 개인정보·개인 저장소 주소 없음" $?

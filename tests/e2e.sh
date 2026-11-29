@@ -18,6 +18,7 @@ esac
 echo "에이전트 종료 코드 $? , $(( $(date +%s) - START ))초, 작업 폴더 $W"
 P="$(ls -d "$W"/output/*/ 2>/dev/null | head -1)"
 [ -n "$P" ] && [ -f "${P}index.html" ] || { echo "FAIL: 제품(output/<이름>/index.html)이 만들어지지 않았어요"; tail -15 "$W/agent.log"; exit 1; }
+[ -n "${E2E_KEEP:-}" ] && { mkdir -p "$E2E_KEEP" && cp -R "${P%/}/." "$E2E_KEEP/"; }
 echo "제품: ${P}index.html ($(wc -c < "${P}index.html") 바이트)"
 bash "$W/scripts/verify.sh" "$P"; R=$?
 echo "--- 에이전트 보고(앞 30줄) ---"; head -30 "$W/agent.log"
