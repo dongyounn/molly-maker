@@ -33,8 +33,9 @@ Claude Code 안에서 한 번만:
 ```bash
 npx skills add dongyounn/molly-maker
 ```
-설치할 도구를 물으면 쓰는 것을 고르세요. Node.js가 없다면 수동으로 하세요: 이 저장소의 `skills/molly`와 `skills/molly-spec` 폴더를 내려받아 Codex는 `~/.agents/skills/`에, Claude Code는 `~/.claude/skills/`에 복사하면 돼요.
+설치할 도구를 물으면 쓰는 것을 고르세요(Codex만 바로 설치하려면 `npx skills add dongyounn/molly-maker -g --agent codex`). Node.js가 없다면 수동으로 하세요: 이 저장소의 `skills/molly`와 `skills/molly-spec` 폴더를 내려받아 Codex는 `~/.agents/skills/`에, Claude Code는 `~/.claude/skills/`에 복사하면 돼요.
 - Codex에서는 `$molly-spec`, `$molly`로 불러요.
+- Codex는 보안 격리 때문에 Chrome이 막혀 **자동 점검이 못 돌 수 있어요**. 그러면 제품 파일을 열고 주소 끝에 `#test`를 붙이면 맨 위에 점검 결과가 보여요(몰리가 알려 줘요).
 
 ## D. 폴더 + 붙여넣기 명령
 1. https://molly-maker.vercel.app 에서 게임으로 명세서를 만들어요.
