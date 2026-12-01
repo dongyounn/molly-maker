@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 rm -rf site; mkdir -p site
 cp site-src/index.html site-src/service.html site-src/install.sh site-src/install.ps1 site/
 cp -R site-src/examples site/examples
-zip -qr site/kit.zip AGENTS.md CLAUDE.md README.md .claude .agents docs scripts templates examples -x '*.DS_Store'
+zip -qr site/kit.zip AGENTS.md CLAUDE.md README.md NOTICE.md .claude .agents docs scripts templates examples -x '*.DS_Store'
 cat > site/_headers <<'H'
 /*
   Cache-Control: no-cache

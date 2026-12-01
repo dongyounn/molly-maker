@@ -1,21 +1,29 @@
 <!doctype html>
 <!-- 몰리 메이커 기본 틀. 이 파일을 output/<이름>/index.html 로 복사해서 아래 [바꿀 곳]만 채운다. 인터넷에서 불러오는 것은 넣지 않는다. -->
-<html lang="ko">
+<html lang="ko" data-theme="ledger">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>알바 급여 계산기</title>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--sub:#5b657a;--acc:#2f5bea;--ok:#13795b;--bad:#c0362c;--line:#d8dce6}
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--sub:#5b657a;--acc:#2f5bea;--ok:#13795b;--bad:#c0362c;--line:#d8dce6;--radius:14px;--font:-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+/* 테마(재질): <html data-theme="..."> 로 고른다. clean(기본) paper ledger warm night mono. 제품 성격에 맞게 하나를 고른다. */
+[data-theme="paper"]{--bg:#f4efe4;--card:#fffdf7;--ink:#2a2118;--sub:#6b5d4d;--acc:#8c3b1f;--ok:#3b6b3a;--line:#d9ccb6;--radius:4px;--font:Georgia,'Noto Serif KR','Batang',serif}
+[data-theme="ledger"]{--bg:#f2f5f2;--card:#ffffff;--ink:#14231a;--sub:#4b5f52;--acc:#1b6b45;--ok:#1b6b45;--line:#cfdad2;--radius:6px;--font:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+[data-theme="warm"]{--bg:#fff4e8;--card:#ffffff;--ink:#3a2a1e;--sub:#7a6150;--acc:#d9531e;--ok:#2f7a4b;--line:#f0d9c2;--radius:18px}
+[data-theme="night"]{--bg:#0f1420;--card:#1a2233;--ink:#eef2fb;--sub:#a9b6d0;--acc:#7fb0ff;--ok:#63d6a0;--line:#2c3850;--radius:12px}
+[data-theme="mono"]{--bg:#ffffff;--card:#ffffff;--ink:#111111;--sub:#444444;--acc:#111111;--ok:#111111;--line:#111111;--radius:0px}
+[data-theme="mono"] button{background:#111;color:#fff}[data-theme="mono"] .card{border-width:2px}
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font)}
 main{max-width:560px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:12px 0 4px}p.lead{color:var(--sub);margin:0 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
 label{display:block;font-weight:700;margin:12px 0 4px}
-input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;min-height:44px;background:#fff;color:var(--ink)}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:calc(var(--radius) * .7);min-height:44px;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus,button:focus{outline:3px solid #9db4ff;outline-offset:1px}
-button{font:inherit;font-weight:700;min-height:44px;padding:10px 16px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button{font:inherit;font-weight:700;min-height:44px;padding:10px 16px;border-radius:calc(var(--radius) * .7);border:0;background:var(--acc);color:#fff;cursor:pointer}
 button.ghost{background:#fff;color:var(--acc);border:2px solid var(--acc)}
 .msg{margin-top:10px;padding:10px 12px;border-radius:10px;background:#eef2ff}.msg.err{background:#fdecea;color:var(--bad)}
 .result{font-size:20px;font-weight:700;color:var(--ok)}
@@ -26,27 +34,30 @@ table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--li
 <body>
 <main id="app">
   <h1>알바 급여 계산기</h1>
-  <p class="lead">시급과 근무 시간을 넣으면 하루·한 달 급여를 계산해 드려요.</p>
+  <p class="lead">시급과 근무 시간을 넣으면 하루·한 주·한 달 급여를 알려 줘요.</p>
   <form class="card" id="form" novalidate>
     <label for="wage">시급 (원)</label>
-    <input id="wage" inputmode="numeric" placeholder="예: 10030">
+    <input id="wage" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 10030">
     <label for="hours">하루 근무 시간 (시간)</label>
-    <input id="hours" inputmode="decimal" placeholder="예: 5">
+    <input id="hours" type="number" inputmode="decimal" min="0" step="0.5" placeholder="예: 5">
     <label for="days">한 주 근무 일수 (일)</label>
-    <input id="days" inputmode="numeric" placeholder="예: 3">
+    <input id="days" type="number" inputmode="numeric" min="1" max="7" step="1" placeholder="예: 3">
     <label for="weeks">한 달 근무 주 수 (주)</label>
-    <input id="weeks" inputmode="numeric" placeholder="예: 4">
-    <div style="margin-top:16px"><button type="submit" id="calc">계산하기</button></div>
-    <div id="error" class="msg err" role="alert" hidden></div>
+    <input id="weeks" type="number" inputmode="numeric" min="1" max="5" step="1" placeholder="예: 4">
+    <div class="msg err" id="error" role="alert" hidden></div>
+    <p><button type="submit" id="calc">계산하기</button></p>
   </form>
-  <div class="card" id="out" hidden>
-    <div>하루 급여: <span class="result" id="daily"></span></div>
-    <div>한 주 근무 시간: <b id="weekhours"></b></div>
-    <div>한 달 급여: <span class="result" id="monthly"></span></div>
+  <section class="card" id="out" aria-live="polite" hidden>
+    <p class="small">한 달 급여</p>
+    <p class="result" id="month"></p>
+    <table>
+      <tr><th scope="row">하루 급여</th><td id="day"></td></tr>
+      <tr><th scope="row">한 주 급여</th><td id="week"></td></tr>
+      <tr><th scope="row">한 주 근무 시간</th><td id="wh"></td></tr>
+    </table>
     <div class="msg" id="holiday"></div>
-  </div>
-  <p class="small">세금·4대보험은 계산하지 않아요. 입력한 값 그대로의 세전 금액이에요.</p>
-  <p class="small" id="foot">이 화면의 내용은 내 브라우저 안에만 있고, 다른 곳으로 보내지 않아요. 저장도 하지 않아요.</p>
+  </section>
+  <p class="small" id="foot">세금과 4대보험은 계산하지 않아요. 계산한 금액은 세금을 떼기 전 금액이에요. 입력한 값은 저장하지 않아요.</p>
 </main>
 <!-- (1) 오류 안내 띠: 제품 코드가 깨져도 사용자가 "문제가 생겼다"는 걸 알 수 있게 한다. 지우지 않는다. -->
 <script>
@@ -61,42 +72,38 @@ window.addEventListener("error", function (e) {
 
 <!-- (2) 제품 동작: [바꿀 곳] 여기에 제품 코드를 쓴다. 전역 이름 `molly` 는 아래 점검 틀이 쓰니 피한다. -->
 <script>
-const APP_KEY = "molly-maker:pay-calc"; // 저장은 하지 않지만 점검 틀이 참조한다
+const APP_KEY = "molly-maker:제품이름"; // localStorage 키(제품 이름을 붙인다)
 const store = { get(){ try{return JSON.parse(localStorage.getItem(APP_KEY)||"null")}catch(e){return null} }, set(v){ localStorage.setItem(APP_KEY,JSON.stringify(v)) }, clear(){ localStorage.removeItem(APP_KEY) } };
-const $ = function (s) { return document.querySelector(s); };
-const won = function (n) { return n.toLocaleString("ko-KR") + "원"; };
-function readNum(id, label, min, max, integer) {
-  const raw = $(id).value.replace(/[,\s]/g, "");
-  if (raw === "") return { err: label + "을(를) 입력해 주세요." };
-  const v = Number(raw);
-  if (!isFinite(v)) return { err: label + "은(는) 숫자로 입력해 주세요." };
-  if (integer && !Number.isInteger(v)) return { err: label + "은(는) 정수로 입력해 주세요." };
-  if (v < min || v > max) return { err: label + "은(는) " + min + " 이상 " + max + " 이하로 입력해 주세요." };
-  return { v: v };
-}
-$("#form").addEventListener("submit", function (e) {
-  e.preventDefault();
-  const checks = [
-    readNum("#wage", "시급", 1, 1000000, true),
-    readNum("#hours", "하루 근무 시간", 0.5, 24, false),
-    readNum("#days", "한 주 근무 일수", 1, 7, true),
-    readNum("#weeks", "한 달 근무 주 수", 1, 6, true)
-  ];
-  const bad = checks.filter(function (c) { return c.err; });
-  const err = $("#error");
-  if (bad.length) {
-    err.textContent = bad[0].err; err.hidden = false; $("#out").hidden = true; return;
+const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
+const $ = id => document.getElementById(id);
+function check(){
+  const f = [["wage","시급",1,1e7,false],["hours","하루 근무 시간",0.5,24,false],["days","한 주 근무 일수",1,7,true],["weeks","한 달 근무 주 수",1,5,true]], v = {};
+  for (const [id,name,min,max,int] of f){
+    const raw = $(id).value.trim();
+    if (raw === "") return {err: name + "을(를) 넣어 주세요."};
+    const n = Number(raw);
+    if (!isFinite(n)) return {err: name + "에는 숫자만 넣어 주세요."};
+    if (n < min || n > max) return {err: name + "은(는) " + min.toLocaleString("ko-KR") + " 이상 " + max.toLocaleString("ko-KR") + " 이하로 넣어 주세요."};
+    if (int && !Number.isInteger(n)) return {err: name + "은(는) 정수로 넣어 주세요."};
+    v[id] = n;
   }
-  err.hidden = true;
-  const w = checks[0].v, h = checks[1].v, d = checks[2].v, k = checks[3].v;
-  const wk = h * d;
-  $("#daily").textContent = won(Math.round(w * h));
-  $("#weekhours").textContent = (Math.round(wk * 100) / 100) + "시간";
-  $("#monthly").textContent = won(Math.round(w * h * d * k));
-  $("#holiday").textContent = wk < 15
-    ? "주 15시간 미만이라 주휴수당이 없어요."
-    : "주휴수당이 붙을 수 있어요(별도 계산 필요).";
-  $("#out").hidden = false;
+  return {v};
+}
+$("form").addEventListener("submit", function(e){
+  e.preventDefault();
+  const r = check(), er = $("error"), out = $("out");
+  if (r.err){ er.textContent = r.err; er.hidden = false; out.hidden = true; return; }
+  er.hidden = true;
+  const {wage,hours,days,weeks} = r.v;
+  const wh = hours * days;
+  $("day").textContent = won(wage*hours);
+  $("week").textContent = won(wage*wh);
+  $("month").textContent = won(wage*wh*weeks);
+  $("wh").textContent = wh.toLocaleString("ko-KR") + "시간";
+  $("holiday").textContent = wh < 15
+    ? "한 주 " + wh + "시간이라 15시간 미만이에요. 주휴수당은 없어요."
+    : "한 주 " + wh + "시간이라 15시간 이상이에요. 주휴수당이 붙을 수 있어요(별도 계산 필요). 위 금액에는 넣지 않았어요.";
+  out.hidden = false;
 });
 </script>
 
@@ -112,6 +119,37 @@ window.molly = (function () {
     submit: function (s) { var f = q(s); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true })); },
     text: function (s) { return q(s).textContent; },
     expect: function (cond, msg) { if (!cond) throw new Error(msg || "기대와 달라요"); },
+
+    designLint: function () {
+      var bad = [], warn = [];
+      var vis = function (e) { var r = e.getBoundingClientRect(); var cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none"; };
+      var lum = function (c) { var a = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
+      var rgb = function (s) { var m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; var p = m[1].split(",").map(parseFloat); return { c: p.slice(0, 3), a: p.length > 3 ? p[3] : 1 }; };
+      var bg = function (e) { while (e) { var c = rgb(getComputedStyle(e).backgroundColor); if (c && c.a > 0.9) return c.c; e = e.parentElement; } return [255, 255, 255]; };
+      if (document.documentElement.scrollWidth > window.innerWidth + 1) bad.push("화면이 가로로 넘쳐요(휴대폰에서 잘려요)");
+      document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea").forEach(function (e) {
+        if (!vis(e)) return;
+        var has = e.getAttribute("aria-label") || (e.id && document.querySelector('label[for="' + e.id + '"]')) || e.closest("label");
+        if (!has) bad.push("이름표(label) 없는 입력칸: " + (e.id || e.name || e.tagName));
+        if (parseFloat(getComputedStyle(e).fontSize) < 16) bad.push("입력칸 글자가 16px보다 작아요(휴대폰에서 확대돼요): " + (e.id || e.name || e.tagName));
+      });
+      document.querySelectorAll("button,a.btn,[role=button]").forEach(function (e) { if (vis(e) && e.getBoundingClientRect().height < 40) bad.push("버튼이 작아요(40px 미만): " + (e.textContent || "").trim().slice(0, 12)); });
+      var n = 0;
+      document.querySelectorAll("p,label,td,th,li,h1,h2,h3,button,a,span,small").forEach(function (e) {
+        if (n >= 3 || !vis(e) || !(e.textContent || "").trim() || e.children.length > 2) return;
+        var f = rgb(getComputedStyle(e).color); if (!f) return; var b = bg(e);
+        var l1 = lum(f.c), l2 = lum(b), r = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        var size = parseFloat(getComputedStyle(e).fontSize), need = size >= 24 ? 3 : 4.5;
+        if (r < need) { n++; bad.push("글자와 배경 대비가 낮아요(" + r.toFixed(1) + ":1): " + (e.textContent || "").trim().slice(0, 14)); }
+      });
+      var last = 0; document.querySelectorAll("h1,h2,h3,h4").forEach(function (h) { var lv = +h.tagName[1]; if (last && lv > last + 1) warn.push("제목 단계를 건너뛰었어요(h" + last + "→h" + lv + ")"); last = lv; });
+      if (document.querySelector(".card .card")) warn.push("카드 안에 카드가 있어요");
+      var hue = function (c) { var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.15) return -1; var h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+      var vio = false; document.querySelectorAll("*").forEach(function (e) { var bi = getComputedStyle(e).backgroundImage; if (bi && bi.indexOf("gradient") > -1) { var m = bi.match(/rgba?\([^)]*\)/g) || []; var hs = m.map(function (x) { return hue(rgb(x).c); }); if (hs.some(function (h) { return h >= 255 && h <= 300; }) && hs.some(function (h) { return h >= 200 && h <= 255; })) vio = true; } });
+      if (vio) warn.push("보라-파랑 그라데이션이 있어요(AI 티가 나는 대표 모양)");
+      if (/^"?Inter/i.test(getComputedStyle(document.body).fontFamily)) warn.push("글꼴이 Inter예요(AI 티가 나는 기본값)");
+      return { bad: bad, warn: warn };
+    },
     run: function () {
       if (location.hash !== "#test") return;
       localStorage.removeItem(typeof APP_KEY === "string" ? APP_KEY : "");
@@ -119,11 +157,13 @@ window.molly = (function () {
       if (list.length === 0) fails.push("점검 항목이 하나도 없어요");
       list.forEach(function (t) { try { t.fn(); } catch (e) { fails.push(t.name + ": " + e.message); } });
       if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY);
+      var dl = molly.designLint();
+      dl.bad.forEach(function (m) { fails.push("디자인: " + m); });
       document.title = fails.length ? "TEST FAIL: " + fails.join(" / ") : "TEST PASS (" + list.length + "개)";
       var b = document.createElement("div");
       b.id = "test-banner";
       b.style.cssText = "position:sticky;top:0;z-index:99;padding:12px 16px;font-weight:700;color:#fff;background:" + (fails.length ? "#c0362c" : "#13795b");
-      b.textContent = fails.length ? "자동 점검 실패: " + fails.join(" / ") : "자동 점검 통과 (" + list.length + "개 확인)";
+      b.textContent = (fails.length ? "자동 점검 실패: " + fails.join(" / ") : "자동 점검 통과 (" + list.length + "개 확인 + 디자인 바닥 기준)") + (dl.warn.length ? " · 참고: " + dl.warn.join(", ") : "");
       document.body.prepend(b);
     }
   };
@@ -132,24 +172,31 @@ window.molly = (function () {
 
 <!-- (4) 이 제품의 점검: [바꿀 곳] 함수를 직접 부르지 말고 화면의 입력칸·버튼을 눌러 확인한다. 명세서의 '성공 기준'을 꼭 넣는다. 마지막 줄 molly.run() 은 지우지 않는다. -->
 <script>
-function fill(w, h, d, k) { molly.type("#wage", w); molly.type("#hours", h); molly.type("#days", d); molly.type("#weeks", k); molly.click("#calc"); }
-molly.test("명세서 예시: 10030원·5시간·3일·4주 → 601,800원", function () {
-  fill("10030", "5", "3", "4");
-  molly.expect(molly.text("#monthly").includes("601,800"), "한 달 급여가 601,800원이 아니에요: " + molly.text("#monthly"));
-  molly.expect(molly.text("#daily").includes("50,150"), "하루 급여가 50,150원이 아니에요");
+function fill(w,h,d,k){ molly.type("#wage",w); molly.type("#hours",h); molly.type("#days",d); molly.type("#weeks",k); molly.click("#calc"); }
+molly.test("예시: 10,030원·5시간·주3일·4주 → 601,800원, 딱 15시간이라 주휴수당 안내", function(){
+  fill("10030","5","3","4");
+  molly.expect(molly.text("#month").includes("601,800원"), "한 달 급여가 601,800원이 아니에요: " + molly.text("#month"));
+  molly.expect(molly.text("#day").includes("50,150원"), "하루 급여가 달라요");
+  molly.expect(molly.text("#holiday").includes("별도 계산 필요"), "15시간 이상 안내가 없어요");
 });
-molly.test("주 15시간 이상이면 주휴수당 안내", function () {
-  fill("10030", "5", "3", "4");
-  molly.expect(molly.text("#holiday").includes("붙을 수 있어요"), "주휴수당 가능 안내가 없어요");
+molly.test("주 15시간 미만이면 주휴수당 없음 안내", function(){
+  fill("10030","4","3","4");
+  molly.expect(molly.text("#holiday").includes("15시간 미만") && molly.text("#holiday").includes("없어요"), "미만 안내가 없어요");
+  molly.expect(molly.text("#month").includes("481,440원"), "한 달 급여가 달라요");
 });
-molly.test("주 15시간 미만이면 주휴수당 없음 안내", function () {
-  fill("10030", "4", "3", "4");
-  molly.expect(molly.text("#holiday").includes("15시간 미만"), "15시간 미만 안내가 없어요");
-  molly.expect(molly.text("#monthly").includes("481,440"), "한 달 급여가 달라요");
+molly.test("주 15시간 이상이면 주휴수당 안내", function(){
+  fill("10030","5","5","4");
+  molly.expect(molly.text("#holiday").includes("주휴수당이 붙을 수 있어요(별도 계산 필요)"), "주휴수당 안내가 없어요");
+  molly.expect(molly.text("#month").includes("1,003,000원"), "한 달 급여가 달라요");
 });
-molly.test("빈칸이면 쉬운 말로 안내", function () {
-  fill("", "5", "3", "4");
-  molly.expect(molly.text("#error").includes("시급"), "오류 안내가 없어요");
+molly.test("빈 칸이면 쉬운 말로 알려 줌", function(){
+  fill("","5","3","4");
+  molly.expect(!document.getElementById("error").hidden && molly.text("#error").includes("시급"), "오류 안내가 없어요");
+  molly.expect(document.getElementById("out").hidden, "결과가 남아 있어요");
+});
+molly.test("범위를 벗어난 값 안내", function(){
+  fill("10030","5","8","4");
+  molly.expect(molly.text("#error").includes("한 주 근무 일수"), "일수 오류 안내가 없어요");
 });
 molly.run();
 </script>

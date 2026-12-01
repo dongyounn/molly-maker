@@ -1,55 +1,66 @@
 <!doctype html>
 <!-- 몰리 메이커 기본 틀. 이 파일을 output/<이름>/index.html 로 복사해서 아래 [바꿀 곳]만 채운다. 인터넷에서 불러오는 것은 넣지 않는다. -->
-<html lang="ko">
+<html lang="ko" data-theme="ledger">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>재고 부족 알림표</title>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--sub:#5b657a;--acc:#2f5bea;--ok:#13795b;--bad:#c0362c;--line:#d8dce6}
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--sub:#5b657a;--acc:#2f5bea;--ok:#13795b;--bad:#c0362c;--line:#d8dce6;--radius:14px;--font:-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+/* 테마(재질): <html data-theme="..."> 로 고른다. clean(기본) paper ledger warm night mono. 제품 성격에 맞게 하나를 고른다. */
+[data-theme="paper"]{--bg:#f4efe4;--card:#fffdf7;--ink:#2a2118;--sub:#6b5d4d;--acc:#8c3b1f;--ok:#3b6b3a;--line:#d9ccb6;--radius:4px;--font:Georgia,'Noto Serif KR','Batang',serif}
+[data-theme="ledger"]{--bg:#f2f5f2;--card:#ffffff;--ink:#14231a;--sub:#4b5f52;--acc:#1b6b45;--ok:#1b6b45;--line:#cfdad2;--radius:6px;--font:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+[data-theme="warm"]{--bg:#fff4e8;--card:#ffffff;--ink:#3a2a1e;--sub:#7a6150;--acc:#d9531e;--ok:#2f7a4b;--line:#f0d9c2;--radius:18px}
+[data-theme="night"]{--bg:#0f1420;--card:#1a2233;--ink:#eef2fb;--sub:#a9b6d0;--acc:#7fb0ff;--ok:#63d6a0;--line:#2c3850;--radius:12px}
+[data-theme="mono"]{--bg:#ffffff;--card:#ffffff;--ink:#111111;--sub:#444444;--acc:#111111;--ok:#111111;--line:#111111;--radius:0px}
+[data-theme="mono"] button{background:#111;color:#fff}[data-theme="mono"] .card{border-width:2px}
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font)}
 main{max-width:560px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:12px 0 4px}p.lead{color:var(--sub);margin:0 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
 label{display:block;font-weight:700;margin:12px 0 4px}
-input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;min-height:44px;background:#fff;color:var(--ink)}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:calc(var(--radius) * .7);min-height:44px;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus,button:focus{outline:3px solid #9db4ff;outline-offset:1px}
-button{font:inherit;font-weight:700;min-height:44px;padding:10px 16px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button{font:inherit;font-weight:700;min-height:44px;padding:10px 16px;border-radius:calc(var(--radius) * .7);border:0;background:var(--acc);color:#fff;cursor:pointer}
 button.ghost{background:#fff;color:var(--acc);border:2px solid var(--acc)}
 .msg{margin-top:10px;padding:10px 12px;border-radius:10px;background:#eef2ff}.msg.err{background:#fdecea;color:var(--bad)}
 .result{font-size:20px;font-weight:700;color:var(--ok)}
-table{width:100%;border-collapse:collapse}
-.low td{background:#fdecea;color:var(--bad);font-weight:700}.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700;font-size:14px;background:#e3f4ee;color:var(--ok)}.low .badge{background:var(--bad);color:#fff}
-td input{min-width:70px;padding:6px 8px}.sum{font-size:20px;font-weight:700}.sum.bad{color:var(--bad)}.row2{display:flex;gap:8px}.row2>div{flex:1}.tw{overflow-x:auto}button.del{background:#fff;color:var(--bad);border:2px solid var(--bad);min-width:56px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
 .small{font-size:14px;color:var(--sub)}
+.summary{font-size:20px;font-weight:700;margin:0 0 4px}.summary.low{color:var(--bad)}.summary.fine{color:var(--ok)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+tr.low td{background:#fdecea;color:#8f1f17}
+.tag{display:inline-block;font-weight:700;font-size:14px}
+td input{min-width:64px;padding:6px 8px}
+.actions{display:flex;gap:8px;margin-top:12px}
+td.del button{padding:6px 10px}
+
 </style>
 </head>
 <body>
 <main id="app">
   <h1>재고 부족 알림표</h1>
-  <p class="lead">품목별 현재 재고와 최소 재고를 적어 두면, 부족한 품목만 빨갛게 보여 줘요.</p>
+  <p class="lead">품목마다 현재 수량과 최소 수량을 적어 두면, 부족한 품목만 빨갛게 보여 줘요.</p>
   <div class="card">
-    <div id="summary" class="sum">부족 0개</div>
-    <div class="small" id="total">등록한 품목 0개</div>
+    <form id="form" novalidate>
+      <label for="name">품목명</label>
+      <input id="name" type="text" autocomplete="off" placeholder="예: 원두">
+      <div class="row2">
+        <div><label for="cur">현재 수량</label><input id="cur" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 2"></div>
+        <div><label for="min">최소 수량</label><input id="min" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 5"></div>
+      </div>
+      <div class="actions"><button type="submit" id="add">추가</button></div>
+      <div class="msg err" id="err" role="alert" hidden></div>
+    </form>
   </div>
-  <form class="card" id="form" autocomplete="off">
-    <label for="name">품목명</label>
-    <input id="name" type="text" placeholder="예: 원두">
-    <div class="row2">
-      <div><label for="cur">현재 수량</label><input id="cur" type="text" inputmode="numeric" placeholder="예: 2"></div>
-      <div><label for="min">최소 수량</label><input id="min" type="text" inputmode="numeric" placeholder="예: 5"></div>
-    </div>
-    <div id="msg" class="msg err" style="display:none" role="alert"></div>
-    <p><button type="submit" id="add">추가하기</button></p>
-  </form>
-  <div class="card tw">
-    <table>
-      <thead><tr><th>품목</th><th>현재</th><th>최소</th><th>상태</th><th></th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
+  <div class="card">
+    <p class="summary" id="summary"></p>
+    <p class="small">현재 수량이 최소 수량 이하이면 부족이에요. 수량 칸을 고치면 바로 반영돼요.</p>
+    <table id="tbl"><thead><tr><th>품목</th><th>현재</th><th>최소</th><th></th></tr></thead><tbody id="rows"></tbody></table>
     <p class="small" id="empty">아직 품목이 없어요. 위에서 추가해 보세요.</p>
-    <p><button type="button" class="ghost" id="clear">저장된 목록 모두 지우기</button></p>
+    <div class="actions"><button type="button" class="ghost" id="clear">모두 지우기</button></div>
   </div>
   <p class="small" id="foot">이 화면의 내용은 내 브라우저 안에만 저장돼요. 다른 곳으로 보내지 않아요.</p>
 </main>
@@ -66,56 +77,49 @@ window.addEventListener("error", function (e) {
 
 <!-- (2) 제품 동작: [바꿀 곳] 여기에 제품 코드를 쓴다. 전역 이름 `molly` 는 아래 점검 틀이 쓰니 피한다. -->
 <script>
-const APP_KEY = "molly-maker:stock-alert"; // localStorage 키(제품 이름을 붙인다)
+const APP_KEY = "molly-maker:재고부족알림표";
 const store = { get(){ try{return JSON.parse(localStorage.getItem(APP_KEY)||"null")}catch(e){return null} }, set(v){ localStorage.setItem(APP_KEY,JSON.stringify(v)) }, clear(){ localStorage.removeItem(APP_KEY) } };
-var items = (location.hash === "#test") ? [] : (store.get() || []);
-function parseQty(s){ s=String(s).trim(); if(!/^[0-9]+$/.test(s)) return null; return parseInt(s,10); }
-function showMsg(m){ var e=document.getElementById("msg"); e.textContent=m; e.style.display=m?"block":"none"; }
-function save(){ store.set(items); }
+let items = store.get() || [];
+const $ = (s) => document.querySelector(s);
+const isNum = (s) => /^\d+$/.test(String(s).trim());
+function showErr(m){ const e=$("#err"); e.textContent=m; e.hidden=!m; }
 function render(){
-  var tb=document.getElementById("rows"); tb.textContent="";
-  var low=0;
-  items.forEach(function(it,i){
-    var isLow = it.cur <= it.min; if(isLow) low++;
-    var tr=document.createElement("tr"); if(isLow) tr.className="low"; tr.id="row-"+i;
-    var td=document.createElement("td"); td.textContent=it.name; tr.appendChild(td);
-    td=document.createElement("td"); var inp=document.createElement("input");
-    inp.type="text"; inp.setAttribute("inputmode","numeric"); inp.id="cur-"+i; inp.value=it.cur;
-    inp.setAttribute("aria-label",it.name+" 현재 수량");
-    inp.addEventListener("change",function(){
-      var v=parseQty(inp.value);
-      if(v===null){ showMsg("현재 수량은 0 이상의 숫자만 넣을 수 있어요."); inp.value=it.cur; return; }
-      showMsg(""); it.cur=v; save(); render();
+  const body=$("#rows"); body.textContent="";
+  let low=0;
+  items.forEach((it,i)=>{
+    const isLow = it.cur <= it.min; if(isLow) low++;
+    const tr=document.createElement("tr"); if(isLow) tr.className="low";
+    const n=document.createElement("td"); n.textContent=it.name;
+    if(isLow){ const g=document.createElement("div"); g.className="tag"; g.textContent="부족"; n.appendChild(g); }
+    const c=document.createElement("td"); const inp=document.createElement("input");
+    inp.type="text"; inp.inputMode="numeric"; inp.value=it.cur; inp.setAttribute("aria-label", it.name+" 현재 수량"); inp.className="qty";
+    inp.addEventListener("change",()=>{
+      if(!isNum(inp.value)){ showErr("수량은 숫자만 넣어 주세요. ("+it.name+")"); inp.value=it.cur; return; }
+      showErr(""); it.cur=parseInt(inp.value,10); store.set(items); render();
     });
-    td.appendChild(inp); tr.appendChild(td);
-    td=document.createElement("td"); td.textContent=it.min; tr.appendChild(td);
-    td=document.createElement("td"); var b=document.createElement("span"); b.className="badge"; b.id="status-"+i;
-    b.textContent=isLow?"부족":"충분"; td.appendChild(b); tr.appendChild(td);
-    td=document.createElement("td"); var d=document.createElement("button"); d.type="button"; d.className="del"; d.id="del-"+i;
-    d.textContent="삭제"; d.setAttribute("aria-label",it.name+" 삭제");
-    d.addEventListener("click",function(){ items.splice(i,1); save(); render(); });
-    td.appendChild(d); tr.appendChild(td);
-    tb.appendChild(tr);
+    c.appendChild(inp);
+    const m=document.createElement("td"); m.textContent=it.min;
+    const d=document.createElement("td"); d.className="del"; const b=document.createElement("button");
+    b.type="button"; b.className="ghost delbtn"; b.textContent="삭제"; b.setAttribute("aria-label", it.name+" 삭제");
+    b.addEventListener("click",()=>{ items.splice(i,1); store.set(items); render(); });
+    d.appendChild(b);
+    tr.append(n,c,m,d); body.appendChild(tr);
   });
-  var s=document.getElementById("summary"); s.textContent="부족 "+low+"개"; s.className="sum"+(low?" bad":"");
-  document.getElementById("total").textContent="등록한 품목 "+items.length+"개 (현재 수량이 최소 수량 이하면 부족)";
-  document.getElementById("empty").style.display=items.length?"none":"block";
+  const s=$("#summary");
+  s.textContent = items.length===0 ? "품목을 추가해 주세요" : (low>0 ? "부족 "+low+"개" : "부족한 품목 없음");
+  s.className = "summary " + (low>0 ? "low" : (items.length? "fine":""));
+  $("#tbl").hidden = items.length===0; $("#empty").hidden = items.length>0; $("#clear").hidden = items.length===0;
 }
-document.getElementById("form").addEventListener("submit",function(e){
+$("#form").addEventListener("submit",(e)=>{
   e.preventDefault();
-  var name=document.getElementById("name").value.trim();
-  var c=parseQty(document.getElementById("cur").value), m=parseQty(document.getElementById("min").value);
-  if(!name){ showMsg("품목명을 적어 주세요."); return; }
-  if(c===null){ showMsg("현재 수량은 0 이상의 숫자만 넣을 수 있어요."); return; }
-  if(m===null){ showMsg("최소 수량은 0 이상의 숫자만 넣을 수 있어요."); return; }
-  showMsg(""); items.push({name:name,cur:c,min:m}); save(); render();
-  document.getElementById("name").value=""; document.getElementById("cur").value=""; document.getElementById("min").value="";
-  document.getElementById("name").focus();
+  const name=$("#name").value.trim(), cur=$("#cur").value, min=$("#min").value;
+  if(!name){ showErr("품목명을 적어 주세요."); return; }
+  if(!isNum(cur)){ showErr("현재 수량은 숫자만 넣어 주세요."); return; }
+  if(!isNum(min)){ showErr("최소 수량은 숫자만 넣어 주세요."); return; }
+  items.push({name:name,cur:parseInt(cur,10),min:parseInt(min,10)}); store.set(items);
+  $("#name").value=""; $("#cur").value=""; $("#min").value=""; showErr(""); render(); $("#name").focus();
 });
-document.getElementById("clear").addEventListener("click",function(){
-  if(items.length && !confirm("저장된 목록을 모두 지울까요?")) return;
-  items=[]; store.clear(); showMsg(""); render();
-});
+$("#clear").addEventListener("click",()=>{ if(location.hash==="#test"||confirm("저장된 품목을 모두 지울까요?")){ items=[]; store.clear(); render(); } });
 render();
 </script>
 
@@ -131,6 +135,37 @@ window.molly = (function () {
     submit: function (s) { var f = q(s); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true })); },
     text: function (s) { return q(s).textContent; },
     expect: function (cond, msg) { if (!cond) throw new Error(msg || "기대와 달라요"); },
+
+    designLint: function () {
+      var bad = [], warn = [];
+      var vis = function (e) { var r = e.getBoundingClientRect(); var cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none"; };
+      var lum = function (c) { var a = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
+      var rgb = function (s) { var m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; var p = m[1].split(",").map(parseFloat); return { c: p.slice(0, 3), a: p.length > 3 ? p[3] : 1 }; };
+      var bg = function (e) { while (e) { var c = rgb(getComputedStyle(e).backgroundColor); if (c && c.a > 0.9) return c.c; e = e.parentElement; } return [255, 255, 255]; };
+      if (document.documentElement.scrollWidth > window.innerWidth + 1) bad.push("화면이 가로로 넘쳐요(휴대폰에서 잘려요)");
+      document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea").forEach(function (e) {
+        if (!vis(e)) return;
+        var has = e.getAttribute("aria-label") || (e.id && document.querySelector('label[for="' + e.id + '"]')) || e.closest("label");
+        if (!has) bad.push("이름표(label) 없는 입력칸: " + (e.id || e.name || e.tagName));
+        if (parseFloat(getComputedStyle(e).fontSize) < 16) bad.push("입력칸 글자가 16px보다 작아요(휴대폰에서 확대돼요): " + (e.id || e.name || e.tagName));
+      });
+      document.querySelectorAll("button,a.btn,[role=button]").forEach(function (e) { if (vis(e) && e.getBoundingClientRect().height < 40) bad.push("버튼이 작아요(40px 미만): " + (e.textContent || "").trim().slice(0, 12)); });
+      var n = 0;
+      document.querySelectorAll("p,label,td,th,li,h1,h2,h3,button,a,span,small").forEach(function (e) {
+        if (n >= 3 || !vis(e) || !(e.textContent || "").trim() || e.children.length > 2) return;
+        var f = rgb(getComputedStyle(e).color); if (!f) return; var b = bg(e);
+        var l1 = lum(f.c), l2 = lum(b), r = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        var size = parseFloat(getComputedStyle(e).fontSize), need = size >= 24 ? 3 : 4.5;
+        if (r < need) { n++; bad.push("글자와 배경 대비가 낮아요(" + r.toFixed(1) + ":1): " + (e.textContent || "").trim().slice(0, 14)); }
+      });
+      var last = 0; document.querySelectorAll("h1,h2,h3,h4").forEach(function (h) { var lv = +h.tagName[1]; if (last && lv > last + 1) warn.push("제목 단계를 건너뛰었어요(h" + last + "→h" + lv + ")"); last = lv; });
+      if (document.querySelector(".card .card")) warn.push("카드 안에 카드가 있어요");
+      var hue = function (c) { var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.15) return -1; var h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+      var vio = false; document.querySelectorAll("*").forEach(function (e) { var bi = getComputedStyle(e).backgroundImage; if (bi && bi.indexOf("gradient") > -1) { var m = bi.match(/rgba?\([^)]*\)/g) || []; var hs = m.map(function (x) { return hue(rgb(x).c); }); if (hs.some(function (h) { return h >= 255 && h <= 300; }) && hs.some(function (h) { return h >= 200 && h <= 255; })) vio = true; } });
+      if (vio) warn.push("보라-파랑 그라데이션이 있어요(AI 티가 나는 대표 모양)");
+      if (/^"?Inter/i.test(getComputedStyle(document.body).fontFamily)) warn.push("글꼴이 Inter예요(AI 티가 나는 기본값)");
+      return { bad: bad, warn: warn };
+    },
     run: function () {
       if (location.hash !== "#test") return;
       localStorage.removeItem(typeof APP_KEY === "string" ? APP_KEY : "");
@@ -138,11 +173,13 @@ window.molly = (function () {
       if (list.length === 0) fails.push("점검 항목이 하나도 없어요");
       list.forEach(function (t) { try { t.fn(); } catch (e) { fails.push(t.name + ": " + e.message); } });
       if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY);
+      var dl = molly.designLint();
+      dl.bad.forEach(function (m) { fails.push("디자인: " + m); });
       document.title = fails.length ? "TEST FAIL: " + fails.join(" / ") : "TEST PASS (" + list.length + "개)";
       var b = document.createElement("div");
       b.id = "test-banner";
       b.style.cssText = "position:sticky;top:0;z-index:99;padding:12px 16px;font-weight:700;color:#fff;background:" + (fails.length ? "#c0362c" : "#13795b");
-      b.textContent = fails.length ? "자동 점검 실패: " + fails.join(" / ") : "자동 점검 통과 (" + list.length + "개 확인)";
+      b.textContent = (fails.length ? "자동 점검 실패: " + fails.join(" / ") : "자동 점검 통과 (" + list.length + "개 확인 + 디자인 바닥 기준)") + (dl.warn.length ? " · 참고: " + dl.warn.join(", ") : "");
       document.body.prepend(b);
     }
   };
@@ -152,29 +189,30 @@ window.molly = (function () {
 <!-- (4) 이 제품의 점검: [바꿀 곳] 함수를 직접 부르지 말고 화면의 입력칸·버튼을 눌러 확인한다. 명세서의 '성공 기준'을 꼭 넣는다. 마지막 줄 molly.run() 은 지우지 않는다. -->
 <script>
 function addItem(n,c,m){ molly.type("#name",n); molly.type("#cur",c); molly.type("#min",m); molly.submit("#form"); }
-molly.test("원두 2(최소 5)·컵 50(최소 20) → 원두만 부족, 부족 1개", function(){
+molly.test("원두 2(최소 5)와 컵 50(최소 20) → 원두만 부족, 부족 1개", function(){
+  items=[]; render();
   addItem("원두","2","5"); addItem("컵","50","20");
-  molly.expect(molly.text("#status-0")==="부족","원두가 부족으로 안 나와요");
-  molly.expect(molly.text("#status-1")==="충분","컵이 충분으로 안 나와요");
-  molly.expect(molly.text("#summary").trim()==="부족 1개","맨 위 부족 개수가 1이 아니에요");
-  molly.expect(document.getElementById("row-0").className==="low","원두 줄이 빨갛게 안 돼요");
+  molly.expect(molly.text("#summary").includes("부족 1개"), "맨 위에 '부족 1개'가 안 나와요");
+  const rows=document.querySelectorAll("#rows tr");
+  molly.expect(rows.length===2, "목록이 2줄이어야 해요");
+  molly.expect(rows[0].classList.contains("low") && rows[0].textContent.includes("부족"), "원두가 부족으로 안 보여요");
+  molly.expect(!rows[1].classList.contains("low"), "컵은 부족이 아니에요");
 });
-molly.test("수량을 고치면 상태와 개수가 바뀐다", function(){
-  molly.type("#cur-0","9");
-  molly.expect(molly.text("#status-0")==="충분","수량을 올려도 부족이에요");
-  molly.expect(molly.text("#summary").trim()==="부족 0개","부족 개수가 0이 아니에요");
-  molly.type("#cur-1","20");
-  molly.expect(molly.text("#status-1")==="부족","최소와 같으면 부족이어야 해요");
+molly.test("수량을 고치면 바로 반영된다", function(){
+  const q=document.querySelector("#rows tr .qty"); molly.expect(!!q,"수량 칸이 없어요");
+  molly.type("#rows tr .qty","5");
+  molly.expect(molly.text("#summary").includes("부족 1개"), "5 이하(최소와 같음)는 부족이에요");
+  molly.type("#rows tr .qty","6");
+  molly.expect(molly.text("#summary").includes("부족한 품목 없음"), "6이면 부족이 아니에요");
 });
-molly.test("숫자가 아니면 쉬운 말로 알려 준다", function(){
-  var n=document.querySelectorAll("#rows tr").length;
-  addItem("빨대","abc","5");
-  molly.expect(molly.text("#msg").includes("숫자"),"안내 문구가 없어요");
-  molly.expect(document.querySelectorAll("#rows tr").length===n,"잘못된 값이 추가됐어요");
+molly.test("숫자가 아닌 수량은 쉬운 말로 알려 준다", function(){
+  molly.type("#name","병"); molly.type("#cur","abc"); molly.type("#min","3"); molly.submit("#form");
+  molly.expect(!document.querySelector("#err").hidden && molly.text("#err").includes("숫자"), "안내 문구가 없어요");
+  molly.expect(document.querySelectorAll("#rows tr").length===2, "잘못된 값이 추가됐어요");
 });
 molly.test("삭제 버튼", function(){
-  molly.click("#del-0");
-  molly.expect(document.querySelectorAll("#rows tr").length===1,"삭제가 안 돼요");
+  molly.click("#rows .delbtn");
+  molly.expect(document.querySelectorAll("#rows tr").length===1, "삭제가 안 됐어요");
 });
 molly.run();
 </script>

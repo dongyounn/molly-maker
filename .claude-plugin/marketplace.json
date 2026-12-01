@@ -1,0 +1,11 @@
+{
+  "name": "molly-maker",
+  "owner": { "name": "molly-maker" },
+  "plugins": [
+    {
+      "name": "molly-maker",
+      "source": "./",
+      "description": "코딩을 몰라도 말로 앱을 만드는 스킬 모음(/molly-spec, /molly)"
+    }
+  ]
+}
