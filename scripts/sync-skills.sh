@@ -19,5 +19,31 @@ if check:
     sys.exit(0 if cur==out else 1)
 open('skills/molly/SKILL.md','w',encoding='utf-8').write(out)
 PY
+python3 - <<'PY2'
+import re
+a=open('AGENTS.md',encoding='utf-8').read()
+rules=a[a.index('## 제품 규칙'):a.index('## 하지 않는 것')]
+design=a[a.index('## 디자인'):a.index('## 하지 않는 것')]
+rules=rules.replace(design,'') if design in rules else rules
+tpl=open('templates/app.html',encoding='utf-8').read()
+blocks=re.findall(r'(<script>.*?</script>)',tpl,flags=re.S)
+import os; os.makedirs('chat',exist_ok=True)
+open('chat/CHAT-PROMPT.md','w',encoding='utf-8').write("""# 채팅용 프롬프트 (도구 설치 없이 쓰기)
+
+Claude나 ChatGPT 같은 **채팅 화면**에서 쓰는 글이에요. 아래 **회색 상자 전체**를 복사해 채팅에 붙여넣고, 맨 아래 `[여기에 명세서를 붙여넣으세요]` 자리에 **명세서**(몰리 마을 게임이 만들어 주는 글)를 넣어서 보내세요. 나온 코드 블록을 `index.html`로 저장해 더블클릭하면 열려요.
+
+````
+너는 코딩을 모르는 사람을 돕는 도우미야. 아래 명세서대로 **브라우저에서 바로 열리는 HTML 파일 하나**를 만들어 줘. 어려운 용어 없이 쉬운 한국어로 말하고, 결과 파일 내용은 하나의 코드 블록(```html)으로 줘. 마지막에 그 코드를 `index.html`로 저장하는 방법을 세 줄로 알려 줘.
+
+"""+rules+design+"""
+## 점검 틀 (반드시 그대로 포함)
+아래 두 `<script>` 블록을 파일 안에 **그대로** 넣고, 제품 코드는 그 사이에 `<script>`로 넣어. 마지막에 제품의 점검을 `molly.test("이름", function(){ molly.type(...); molly.click(...); molly.expect(...) })`로 쓰고 `molly.run();`으로 끝내는 `<script>`를 하나 더 넣어.
+"""+blocks[0]+"\n"+blocks[2]+"""
+
+## 명세서
+[여기에 명세서를 붙여넣으세요]
+````
+""")
+PY2
 cp templates/app.html skills/molly/assets/app.html; cp scripts/verify.sh scripts/verify.ps1 skills/molly/assets/
 echo "동기화했어요: skills/molly (AGENTS.md → SKILL.md, assets 3개)"

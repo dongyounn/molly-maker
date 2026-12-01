@@ -48,6 +48,7 @@ for d in site/examples/*/; do ! grep -Eqi '(src|href)="https?://|fetch\(|XMLHttp
 MISS=0; for l in $(grep -o 'href="examples/[^"]*"' site/service.html | sed 's/href="//;s/"//'); do [ -f "site/${l}index.html" ] || MISS=1; done; ok "서비스 페이지의 예시 링크가 모두 실제 파일" $MISS
 # 공개될 파일에 개인정보·개인 저장소 주소가 없다
 U="$(mktemp -d)"; unzip -q site/kit.zip -d "$U"
-! grep -rIqE 'shindongyun|dongyun|dongyoun|/Users/dong|100\.79\.116|@gmail|ptkorea|molly-adk' "$U" site/index.html site/install.sh site/install.ps1; ok "공개될 파일에 개인정보·개인 저장소 주소 없음" $?
+# 허용: 설치 명령에 필요한 공개 저장소 경로(dongyounn/molly-maker) 한 가지. 그 밖의 개인 정보·개인 저장소 이름은 금지
+! grep -rIhE 'shindongyun|dongyun-shin|dongyoun|/Users/dong|100\.79\.116|@gmail|@kakao|@icloud|ptkorea|molly-adk' "$U" site/index.html site/service.html site/install.sh site/install.ps1 | grep -vE 'dongyounn/molly-maker' | grep -q .; ok "공개될 파일에 개인정보·개인 저장소 주소 없음(공개 저장소 경로만 허용)" $?
 rm -rf "$U"
 echo ""; echo "통과 $PASS / 실패 $FAILN"; [ "$FAILN" = 0 ]

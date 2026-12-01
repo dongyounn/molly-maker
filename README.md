@@ -2,7 +2,14 @@
 
 **말로 앱을 만드는 키트.** 코딩을 몰라도, 아무것도 설치돼 있지 않아도 돼요. 이 폴더에서 Claude Code나 Codex를 켜고 **명세서를 붙여넣으면** 브라우저에서 바로 열리는 제품이 나와요.
 
-## 3단계
+## 설치
+**[설치 가이드](INSTALL.md)** — 채팅에 붙여넣기(설치 없음), Claude Code 플러그인, Codex 등 다섯 가지 길이 있어요. 가장 짧은 길:
+```
+/plugin marketplace add dongyounn/molly-maker
+/plugin install molly-maker@molly-maker
+```
+
+## 3단계 (폴더 방식)
 1. **받기**: 받은 압축 파일을 풀어요(폴더 이름은 `molly-maker`).
 2. **켜기**: 이 폴더에서 Claude Code(`claude`) 또는 Codex(`codex`)를 켜요. 처음이라면 [처음부터 따라 하는 설치 가이드](docs/start-from-zero.md)를 보세요.
 3. **붙여넣기**: 명세서를 붙여넣어요. 명세서는 게임 `guide/molly-village.html`(브라우저로 열기)로 만들거나, `examples/specs/`의 예시를 써 보세요.
