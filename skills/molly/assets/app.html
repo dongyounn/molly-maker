@@ -103,6 +103,11 @@ window.molly = (function () {
       return { bad: bad, warn: warn };
     },
     run: function () {
+      if (location.hash === "#demo") { // 홍보 화면용: 첫 번째 점검(대개 핵심 동작)의 입력을 채운 채로 멈춘다
+        try { if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY); if (list[0]) list[0].fn(); } catch (e) {}
+        setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 50);
+        return;
+      }
       if (location.hash !== "#test") return;
       localStorage.removeItem(typeof APP_KEY === "string" ? APP_KEY : "");
       var fails = [];
