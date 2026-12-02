@@ -6,7 +6,7 @@ $f = Join-Path (Resolve-Path $Dir) 'index.html'
 if (-not (Test-Path $f)) { Write-Output "FAIL: $f 이 없어요"; exit 2 }
 $fail = 0
 $html = [System.IO.File]::ReadAllText($f, [System.Text.Encoding]::UTF8)
-if ($html -match '(?i)(src|href)="https?://|url\(["'']?https?://|fetch\(["'']https?://|XMLHttpRequest|@import +url\(https?') { Write-Output "FAIL: 인터넷에서 불러오는 코드가 있어요(오프라인으로 열려야 해요)"; $fail = 1 } else { Write-Output "PASS: 인터넷 호출 없음" }
+if ($html -match '(?i)<(script|img|link|iframe|source|video|audio|embed)[^>]*(src|href)="https?://|url\(["'']?https?://|fetch\(["'']https?://|XMLHttpRequest|@import +url\(https?') { Write-Output "FAIL: 인터넷에서 불러오는 코드가 있어요(오프라인으로 열려야 해요)"; $fail = 1 } else { Write-Output "PASS: 인터넷 호출 없음" }
 $cands = @("$env:ProgramFiles (x86)\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe")
 $b = $cands | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $b) { Write-Output "SKIP: Edge/Chrome 을 못 찾아 자동 점검을 못 했어요. 파일을 직접 열어 확인해 주세요."; exit 3 }

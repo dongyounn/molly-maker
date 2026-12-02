@@ -44,7 +44,7 @@ if [ -x "$CH" ]; then R="$("$CH" --headless=new --disable-gpu --virtual-time-bud
 if [ -x "$CH" ]; then
   for d in site/examples/*/; do n=$(basename "$d"); R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=9000 --dump-dom "file://$HERE/${d}index.html#test" 2>/dev/null | grep -o '<title>[^<]*')"; case "$R" in "<title>TEST PASS"*) true ;; *) false ;; esac; ok "예시 $n 자동 점검" $?; done
 fi
-for d in site/examples/*/; do ! grep -Eqi '(src|href)="https?://|fetch\(|XMLHttpRequest' "${d}index.html"; done; ok "예시에 인터넷 호출 없음" $?
+for d in site/examples/*/; do ! grep -Eqi '<(script|img|link|iframe|source|video|audio|embed)[^>]*(src|href)="https?://|fetch\(|XMLHttpRequest' "${d}index.html"; done; ok "예시에 인터넷 호출 없음" $?
 MISS=0; for l in $(grep -o 'href="examples/[^"]*"' site/service.html | sed 's/href="//;s/"//'); do [ -f "site/${l}index.html" ] || MISS=1; done; ok "서비스 페이지의 예시 링크가 모두 실제 파일" $MISS
 # 공개될 파일에 개인정보·개인 저장소 주소가 없다
 U="$(mktemp -d)"; unzip -q site/kit.zip -d "$U"

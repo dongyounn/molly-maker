@@ -35,6 +35,7 @@ h2.sec{font-size:18px;margin:20px 0 8px}
 .row .top{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.row .top b{font-size:16px}
 .frame{border:2px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}
 [hidden]{display:none!important}
+#molly-mark{max-width:560px;margin:24px auto 32px;padding:0 16px;text-align:center;font-size:14px}#molly-mark a{display:inline-block;padding:10px 6px;min-height:40px;color:var(--sub);text-decoration:underline}@media print{#molly-mark{display:none}}
 </style>
 </head>
 <body>
@@ -55,6 +56,7 @@ h2.sec{font-size:18px;margin:20px 0 8px}
   <div class="actions"><button type="button" id="download">내려받기</button><button type="button" class="ghost" id="reset">모두 지우기</button></div>
   <p class="small" id="foot">이 화면의 내용은 내 브라우저 안에만 저장돼요. 다른 곳으로 보내지 않아요.</p>
 </main>
+<footer id="molly-mark"><a href="https://molly-maker.vercel.app" target="_blank" rel="noopener">molly-maker로 만들었어요</a></footer>
 <!-- (1) 오류 안내 띠: 제품 코드가 깨져도 사용자가 "문제가 생겼다"는 걸 알 수 있게 한다. 지우지 않는다. -->
 <script>
 window.addEventListener("error", function (e) {

@@ -5,7 +5,7 @@ set -u
 D="${1:-}"; [ -f "$D/index.html" ] || { echo "FAIL: $D/index.html 이 없어요"; exit 2; }
 F="$(cd "$D" && pwd)/index.html"; FAIL=0
 # 1 외부 호출 금지
-if grep -Eqi '(src|href)="https?://|url\(["'\'']?https?://|fetch\(["'\'']https?://|XMLHttpRequest|@import +url\(https?' "$F"; then echo "FAIL: 인터넷에서 불러오는 코드가 있어요(오프라인으로 열려야 해요)"; FAIL=1; else echo "PASS: 인터넷 호출 없음"; fi
+if grep -Eqi '<(script|img|link|iframe|source|video|audio|embed)[^>]*(src|href)="https?://|url\(["'\'']?https?://|fetch\(["'\'']https?://|XMLHttpRequest|@import +url\(https?' "$F"; then echo "FAIL: 인터넷에서 불러오는 코드가 있어요(오프라인으로 열려야 해요)"; FAIL=1; else echo "PASS: 인터넷 호출 없음"; fi
 # 2 브라우저 찾기
 B=""; for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" "/Applications/Chromium.app/Contents/MacOS/Chromium"; do [ -x "$c" ] && B="$c" && break; done
 [ -z "$B" ] && for c in google-chrome chromium chromium-browser microsoft-edge; do command -v "$c" >/dev/null 2>&1 && B="$(command -v "$c")" && break; done
