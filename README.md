@@ -38,5 +38,6 @@ https://github.com/dongyounn/molly-maker 이거 설치해서 쓸 수 있게 해�
 - 이 폴더 밖의 파일은 건드리지 않아요.
 
 ## 개발자라면
+- 고치고 올리는 방법은 [운영자 가이드](MAINTAINING.md)에 있어요.
 - 지침은 `AGENTS.md`(Claude Code는 `CLAUDE.md`가 이를 가져와요). 제품 틀은 `templates/app.html`, 자동 점검은 `scripts/verify.sh`(Mac)·`scripts/verify.ps1`(Windows), 인수 시험은 `tests/e2e.sh`예요.
 - 몰리 메이커는 개발자용 도구 상자를 바탕으로 만든 비개발자용 키트예요.
