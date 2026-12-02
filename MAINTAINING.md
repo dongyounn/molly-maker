@@ -21,7 +21,7 @@
 3. 시험: `bash tests/site-test.sh` → **실패 0**이어야 해요(페이지 자동 점검, 예시 6개 점검, 설치 명령 시험, 개인정보 검사 포함).
 4. 지침이나 제품 틀을 바꿨다면 실제 AI로도 확인해요(구독 한도를 써요, 하나씩):
    `tests/e2e.sh claude examples/specs/01-salary-calculator.md` 와 `tests/e2e.sh codex examples/specs/01-salary-calculator.md`
-5. **플러그인 사용자에게 보여야 하는 변경**이면 `.claude-plugin/plugin.json`의 `version`을 올려요(예: 0.1.0 → 0.1.1). 버전을 안 올리면 이미 설치한 사람이 새 판을 못 받을 수 있어요(미검증이라 안전하게 올려요).
+5. **플러그인 사용자에게 보여야 하는 변경**이면 `.claude-plugin/plugin.json`의 `version`을 올려요(예: 0.1.0 → 0.1.1). **꼭 올려야 해요.** 안 올리면 이미 설치한 사람이 "이미 최신"이라는 답만 받고 새 판을 못 받아요(2026-12-02 시험으로 확인). `scripts/deploy-vercel.sh`가 이걸 확인하고, 안 올렸으면 배포를 멈춰요(`scripts/check-plugin-version.sh`).
 6. 커밋하고 push: `git add -A && git commit -m "…" && git push origin master`
 7. **사이트 배포(공개돼요)**: `scripts/deploy-vercel.sh` → 끝에 `Production URL: https://molly-maker.vercel.app`이 나오면 성공.
 8. 확인(캐시 때문에 처음엔 옛 화면이 보일 수 있어요. 주소 뒤에 `?v=아무숫자`를 붙여 보세요):
@@ -34,10 +34,12 @@
 - **저장소**: `git revert <커밋>` 후 push, 그다음 다시 배포.
 
 ## 받은 사람은 어떻게 갱신하나요
+**붙여넣기 한 번으로 갱신되는 글**이 [`UPDATE.md`](UPDATE.md)에 있어요(사용자에게 이 글만 보내면 돼요).
+
 | 설치 방식 | 갱신 방법 |
 |---|---|
 | Claude Code 플러그인 | `/plugin marketplace update molly-maker` → `/plugin update molly-maker@molly-maker` → Claude Code 다시 시작 |
-| `npx skills add` (Codex 등) | `npx skills update` |
+| `npx skills add` (Codex 등) | `npx skills add dongyounn/molly-maker -g -y` 를 다시 실행(최신으로 덮어쓰고 다른 스킬은 그대로예요. `npx skills update`는 이 저장소처럼 GitHub 주소로 설치했을 때만 자동으로 되고, 로컬 경로로 설치하면 못 해요) |
 | 폴더 방식(붙여넣기 명령) | 사이트에서 명령을 다시 복사해 실행하면 키트 파일이 새 판으로 덮어써져요. 만든 제품이 있는 `output/`은 그대로 남아요 |
 | 채팅 프롬프트 | `chat/CHAT-PROMPT.md`를 새로 복사 |
 
