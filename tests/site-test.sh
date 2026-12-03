@@ -35,6 +35,10 @@ OUT="$(HOME="$T/home" PATH="$T/bin:/usr/bin:/bin:/opt/homebrew/bin" bash -c "$CM
 rm -rf "$T/home2"; mkdir -p "$T/home2"
 OUT="$(HOME="$T/home2" PATH="/usr/bin:/bin" bash -c "$CMD" 2>&1)"; RC=$?
 [ $RC = 0 ] && printf '%s' "$OUT" | grep -q 'claude.ai/install.sh' && [ -f "$T/home2/molly-work/molly-maker/AGENTS.md" ]; ok "Claude/Codex 없으면 설치 안내만 하고 키트는 준비" $?
+# 보안 점검(2026-12-03): 명세서 미리보기, 끊긴 다운로드는 아무것도 실행하지 않음
+printf '%s' "$OUT" >/dev/null
+OUT3="$(HOME="$T/home3" PATH="$T/bin:/usr/bin:/bin:/opt/homebrew/bin" bash -c "$CMD" 2>&1)"; printf '%s' "$OUT3" | grep -q '명세서 미리보기' && printf '%s' "$OUT3" | grep -q '동네 모임 신청 폼'; ok "설치 전에 명세서 내용을 미리 보여 줌" $?
+rm -rf "$T/home4"; mkdir -p "$T/home4"; head -c 900 "$HERE/site-src/install.sh" | HOME="$T/home4" MOLLY_BASE="$BASE" MOLLY_SPEC="$B64" bash >/dev/null 2>&1; [ ! -e "$T/home4/molly-work" ]; ok "다운로드가 중간에 끊겨도 아무것도 실행·생성되지 않음" $?
 # 사이트 주소 없이 실행하면 안내
 OUT="$(HOME="$T/home" bash "$HERE/site-src/install.sh" 2>&1)"; [ $? != 0 ] && printf '%s' "$OUT" | grep -q '사이트 주소'; ok "주소 없이 실행하면 안내하고 멈춤" $?
 # 명세 만들기 페이지의 자동 점검(브라우저가 있을 때): 버튼을 눌러 5레벨·명세서·명령 생성까지

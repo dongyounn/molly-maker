@@ -22,6 +22,15 @@ try {
     $f = Join-Path $dest ("specs\spec-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + ".md")
     [System.IO.File]::WriteAllText($f, $Utf8.GetString([Convert]::FromBase64String($spec)), $Utf8)
     Write-Output "② 명세서를 저장했어요: $f"
+    Write-Output ""; Write-Output "── 명세서 미리보기: 이 글이 그대로 AI에게 전달돼요 ──"
+    Get-Content $f -Encoding UTF8 | Select-Object -First 30
+    Write-Output "──────────────────────────────────────────────"
+    Write-Output "AI는 이 폴더($dest)에서 파일을 만들고 명령을 실행할 수 있어요. 내가 쓴 글이 아니라면 n 을 입력하세요."
+    # 사람이 있는 창이면 반드시 확인한다(환경변수로 건너뛸 수 없다). 입력이 막힌 자동 실행이면 미리보기만 보여 준다.
+    if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+      $ans = Read-Host "이 내용으로 시작할까요? [Enter=예 / n=아니오]"
+      if ($ans -match '^(n|N|아니오|아니요)$') { Write-Output "취소했어요. 키트는 $dest 에 준비돼 있어요."; exit 0 }
+    }
   } else { Write-Output "② 명세서가 없어서 키트만 준비했어요." }
 } finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 $tool = $env:MOLLY_TOOL
