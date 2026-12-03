@@ -9,6 +9,7 @@ python3 -u -m http.server 0 --directory site --bind 127.0.0.1 >"$T/srv.log" 2>&1
 for _ in $(seq 1 30); do PORT="$(grep -o 'port [0-9]*' "$T/srv.log" | grep -o '[0-9]*' | head -1)"; [ -n "$PORT" ] && break; sleep 0.2; done
 [ -n "${PORT:-}" ] || { echo "FAIL: 임시 서버가 안 떴어요"; exit 1; }
 BASE="http://127.0.0.1:$PORT"; PASS=0; FAILN=0
+CH="${CH:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 ok() { if [ "$2" = 0 ]; then echo "PASS $1"; PASS=$((PASS+1)); else echo "FAIL $1"; FAILN=$((FAILN+1)); fi; }
 mkdir -p "$T/bin" "$T/home"
 cat > "$T/bin/claude" <<'F'
@@ -61,7 +62,6 @@ rm -rf "$T/home4"; mkdir -p "$T/home4"; head -c 900 "$HERE/site-src/install.sh" 
 # 사이트 주소 없이 실행하면 안내
 OUT="$(HOME="$T/home" bash "$HERE/site-src/install.sh" 2>&1)"; [ $? != 0 ] && printf '%s' "$OUT" | grep -q '사이트 주소'; ok "주소 없이 실행하면 안내하고 멈춤" $?
 # 명세 만들기 페이지의 자동 점검(브라우저가 있을 때): 버튼을 눌러 5레벨·명세서·명령 생성까지
-CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 if [ -x "$CH" ]; then R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=9000 --dump-dom "file://$HERE/site/index.html#test" 2>/dev/null | grep -o '<title>[^<]*')"; [ "$R" = "<title>TEST PASS" ]; ok "명세 만들기 페이지 자동 점검(게임 5레벨·명세서·명령 생성)" $?; fi
 # 예시 6개와 서비스 페이지: 각 예시의 자동 점검, 외부 호출 없음, 링크가 실제 파일을 가리킴
 if [ -x "$CH" ]; then
