@@ -69,6 +69,8 @@ if [ -x "$CH" ]; then
 fi
 for d in site/examples/*/; do ! grep -Eqi '<(script|img|link|iframe|source|video|audio|embed)[^>]*(src|href)="https?://|fetch\(|XMLHttpRequest' "${d}index.html"; done; ok "예시에 인터넷 호출 없음" $?
 MISS=0; for l in $(grep -o 'href="examples/[^"]*"' site/service.html | sed 's/href="//;s/"//'); do [ -f "site/${l}index.html" ] || MISS=1; done; ok "서비스 페이지의 예시 링크가 모두 실제 파일" $MISS
+# 사이트 화면(게임·서비스 페이지) 맨 아래에도 배지
+for pg in site/index.html site/service.html; do grep -q 'id="molly-mark"' "$pg"; ok "사이트 화면 배지: $(basename $pg)" $?; done
 # 공개될 파일에 개인정보·개인 저장소 주소가 없다
 U="$(mktemp -d)"; unzip -q site/kit.zip -d "$U"
 # 허용: 설치 명령에 필요한 공개 저장소 경로(dongyounn/molly-maker) 한 가지. 그 밖의 개인 정보·개인 저장소 이름은 금지

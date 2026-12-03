@@ -27,6 +27,9 @@ design=a[a.index('## 디자인'):a.index('## 하지 않는 것')]
 rules=rules.replace(design,'') if design in rules else rules
 tpl=open('templates/app.html',encoding='utf-8').read()
 blocks=re.findall(r'(<script>.*?</script>)',tpl,flags=re.S)
+bfoot=re.search(r'<footer id="molly-mark">.*?</footer>',tpl,flags=re.S).group(0)
+bstore=re.search(r'const store = \(function \(\) \{.*?\}\)\(\);',tpl,flags=re.S).group(0)
+bstyle='<style>'+re.search(r'#molly-mark\{max-width.*?@media print\{#molly-mark\{display:none\}\}',tpl,flags=re.S).group(0)+'</style>'
 import os; os.makedirs('chat',exist_ok=True)
 open('chat/CHAT-PROMPT.md','w',encoding='utf-8').write("""# 채팅용 프롬프트 (도구 설치 없이 쓰기)
 
@@ -39,6 +42,28 @@ Claude나 ChatGPT 같은 **채팅 화면**에서 쓰는 글이에요. 아래 **�
 ## 점검 틀 (반드시 그대로 포함)
 아래 두 `<script>` 블록을 파일 안에 **그대로** 넣고, 제품 코드는 그 사이에 `<script>`로 넣어. 마지막에 제품의 점검을 `molly.test("이름", function(){ molly.type(...); molly.click(...); molly.expect(...) })`로 쓰고 `molly.run();`으로 끝내는 `<script>`를 하나 더 넣어.
 """+blocks[0]+"\n"+blocks[2]+"""
+
+## 저장 도우미 (저장이 필요하면 이 코드를 제품 `<script>` 맨 위에 그대로 넣고 `localStorage`는 직접 쓰지 마)
+`APP_KEY`를 제품 이름이 들어간 문자열로 먼저 정하고(`const APP_KEY = "molly-maker:제품이름";`), 그 아래에 이 코드를 넣어. 저장은 `store.get()`, `store.set(값)`, `store.clear()`만 써. 채팅 미리보기처럼 저장이 막힌 곳에서도 오류 없이 돌아가. `store.ok`가 false면 화면에 "이 화면에서는 저장되지 않아요. 파일로 저장해서 열면 저장돼요" 한 줄을 보여 줘.
+"""+bstore+"""
+
+## 꼭 지킬 화면 기준 (어기면 자동 점검이 실패해)
+- 입력칸·선택칸·글 입력칸은 **글자 크기 16px 이상**, 버튼은 **높이 44px 이상**: `<style>`에 `input,select,textarea,button{font:inherit;font-size:16px;min-height:44px}`를 넣어.
+- 입력칸마다 `<label for="…">` 이름표를 달아. 글자와 배경의 색 대비는 충분히(4.5:1 이상).
+- 휴대폰 폭에서 가로로 넘치지 않게(`box-sizing:border-box`, 표는 `overflow-x:auto` 상자 안에).
+
+## 맨 아래 배지 (사용자가 "배지 빼 줘"라고 하지 않았다면 반드시 그대로 포함)
+`<style>` 안에 이 규칙을, `</main>` 바로 뒤에 이 코드를 **그대로** 넣어. 빠뜨리지 마.
+"""+bstyle+"""
+"""+bfoot+"""
+
+## 보내기 전에 마지막 확인표 (하나라도 빠졌으면 고쳐서 보내)
+- [ ] 위 점검 틀 두 `<script>` 블록과 제품 점검 `<script>`(molly.test ... molly.run();)가 들어 있다
+- [ ] **맨 아래 배지 코드(`<footer id="molly-mark">`)와 그 스타일이 들어 있다**
+- [ ] 사용자가 쓴 글은 `textContent`로만 화면에 넣었다(innerHTML에 날것으로 넣지 않았다)
+- [ ] 저장은 위 `store` 도우미만 썼고 `localStorage`를 직접 쓰지 않았다
+- [ ] 입력칸 글자 16px 이상, 버튼 높이 44px 이상, 입력칸마다 label이 있다
+- [ ] 인터넷에서 불러오는 것(CDN, 외부 글꼴, 이미지 주소)이 없다
 
 ## 명세서
 [여기에 명세서를 붙여넣으세요]
