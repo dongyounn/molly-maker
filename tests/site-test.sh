@@ -35,6 +35,25 @@ OUT="$(HOME="$T/home" PATH="$T/bin:/usr/bin:/bin:/opt/homebrew/bin" bash -c "$CM
 rm -rf "$T/home2"; mkdir -p "$T/home2"
 OUT="$(HOME="$T/home2" PATH="/usr/bin:/bin" bash -c "$CMD" 2>&1)"; RC=$?
 [ $RC = 0 ] && printf '%s' "$OUT" | grep -q 'claude.ai/install.sh' && [ -f "$T/home2/molly-work/molly-maker/AGENTS.md" ]; ok "Claude/Codex 없으면 설치 안내만 하고 키트는 준비" $?
+# 보안 점검이 실제로 위험을 잡는지: 일부러 위험하게 만든 제품 3종은 실패, 안전한 제품은 통과해야 한다
+if [ -x "$CH" ]; then
+python3 - "$HERE" "$T" <<'PYS'
+import sys
+here,t=sys.argv[1],sys.argv[2]
+tpl=open(here+'/templates/app.html',encoding='utf-8').read()
+base='<label for="a">이름</label><input id="a" type="text"><button id="go" type="button">추가</button><div id="out"></div>'
+def make(n,body,js):
+    s=tpl.replace('<div class="card" id="main-card"></div>','<div class="card" id="main-card">'+body+'</div>',1)
+    s=s.replace("// [바꿀 곳] 명세서의 '넣는 것'에 맞는 화면과 동작",js,1).replace('molly.run();','molly.test("기본",function(){molly.expect(true);});molly.run();',1)
+    open(t+'/sec-'+n+'.html','w',encoding='utf-8').write(s)
+make('xss',base,'document.getElementById("go").onclick=function(){document.getElementById("out").innerHTML="<p>"+document.getElementById("a").value+"</p>";};')
+make('safe',base,'document.getElementById("go").onclick=function(){var p=document.createElement("p");p.textContent=document.getElementById("a").value;document.getElementById("out").appendChild(p);};')
+make('eval',base,'document.getElementById("go").onclick=function(){eval("1+1");};')
+make('pw','<label for="p">비밀번호</label><input id="p" type="password"><button id="go" type="button">확인</button>','document.getElementById("go").onclick=function(){};')
+PYS
+for n in xss eval pw; do R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=6000 --dump-dom "file://$T/sec-$n.html#test" 2>/dev/null | grep -o '<title>[^<]*' | head -1)"; case "$R" in *"TEST FAIL: 보안"*) true ;; *) false ;; esac; ok "보안 점검이 위험한 제품($n)을 잡음" $?; done
+R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=6000 --dump-dom "file://$T/sec-safe.html#test" 2>/dev/null | grep -o '<title>[^<]*' | head -1)"; case "$R" in *"TEST PASS"*) true ;; *) false ;; esac; ok "보안 점검이 안전한 제품은 통과시킴" $?
+fi
 # 보안 점검(2026-12-03): 명세서 미리보기, 끊긴 다운로드는 아무것도 실행하지 않음
 printf '%s' "$OUT" >/dev/null
 OUT3="$(HOME="$T/home3" PATH="$T/bin:/usr/bin:/bin:/opt/homebrew/bin" bash -c "$CMD" 2>&1)"; printf '%s' "$OUT3" | grep -q '명세서 미리보기' && printf '%s' "$OUT3" | grep -q '동네 모임 신청 폼'; ok "설치 전에 명세서 내용을 미리 보여 줌" $?

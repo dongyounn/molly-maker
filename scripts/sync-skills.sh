@@ -45,5 +45,6 @@ Claude나 ChatGPT 같은 **채팅 화면**에서 쓰는 글이에요. 아래 **�
 ````
 """)
 PY2
+for d in .claude/skills/molly-security .agents/skills/molly-security; do mkdir -p $d; cp skills/molly-security/SKILL.md $d/SKILL.md; done
 cp templates/app.html skills/molly/assets/app.html; cp scripts/verify.sh scripts/verify.ps1 skills/molly/assets/
 echo "동기화했어요: skills/molly (AGENTS.md → SKILL.md, assets 3개)"

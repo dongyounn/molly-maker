@@ -152,6 +152,37 @@ window.molly = (function () {
       if (/^"?Inter/i.test(getComputedStyle(document.body).fontFamily)) warn.push("글꼴이 Inter예요(AI 티가 나는 기본값)");
       return { bad: bad, warn: warn };
     },
+    secLint: function () {
+      var bad = [], warn = [];
+      var src = Array.prototype.map.call(document.scripts, function (s) { return s.textContent || ""; }).join("\n").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+      if (/\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(/.test(src)) bad.push("eval, new Function, document.write는 쓰지 않아요(코드가 끼어들 위험)");
+      if (document.querySelector('a[href^="javascript:" i]')) bad.push("javascript: 링크는 쓰지 않아요");
+      if (document.querySelector('form[action^="http" i]')) bad.push("입력한 내용을 다른 곳으로 보내는 폼이에요(밖으로 보내지 않아요)");
+      document.querySelectorAll("input,textarea").forEach(function (e) {
+        var tag = ((e.type || "") + " " + (e.name || "") + " " + (e.id || "") + " " + (e.placeholder || "") + " " + (e.getAttribute("aria-label") || "")).toLowerCase();
+        if (/password|passwd|비밀번호/.test(tag)) bad.push("비밀번호 입력칸은 만들지 않아요");
+        else if (/주민|resident|\bssn\b|카드번호|card.?number|cvc|cvv/.test(tag)) bad.push("주민번호·카드번호는 받지 않아요");
+        else if (/계좌/.test(tag)) warn.push("계좌번호 입력칸이 있어요(저장하지 않는지 확인하세요)");
+      });
+      document.querySelectorAll('a[target="_blank"]').forEach(function (a) { if (!/noopener|noreferrer/.test(a.rel || "")) warn.push('새 창 링크에 rel="noopener"가 없어요'); });
+      // 입력한 글을 HTML로 해석해 화면에 넣는지(XSS) 확인: 위험한 글을 모든 글 입력칸에 넣고 버튼·제출을 눌러 본다
+      var PROBE = '"><img src=x data-molly-probe=1 onerror=window.__mollyXss=1>';
+      var stop = function (ev) { ev.preventDefault(); };
+      window.addEventListener("submit", stop, true);
+      document.querySelectorAll("input,textarea").forEach(function (e) {
+        var t = (e.type || "text").toLowerCase();
+        if (!/^(text|search|url|tel|email|)$/.test(t) && e.tagName !== "TEXTAREA") return;
+        e.value = PROBE; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      document.querySelectorAll("form").forEach(function (f) { try { if (f.requestSubmit) f.requestSubmit(); } catch (x) {} });
+      document.querySelectorAll("button").forEach(function (b) {
+        if (b.disabled || /인쇄|print|다운|내려|복사|copy|download|save as/i.test(b.textContent || "")) return;
+        try { b.click(); } catch (x) {}
+      });
+      window.removeEventListener("submit", stop, true);
+      if (document.querySelector("img[data-molly-probe]") || window.__mollyXss) bad.push("입력한 글을 그대로 HTML로 화면에 넣고 있어요(글자로만 보여 주세요: textContent 또는 escape)");
+      return { bad: bad, warn: warn };
+    },
     run: function () {
       if (location.hash === "#demo") { // 홍보 화면용: 첫 번째 점검(대개 핵심 동작)의 입력을 채운 채로 멈춘다
         try { if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY); if (list[0]) list[0].fn(); } catch (e) {}
@@ -166,11 +197,13 @@ window.molly = (function () {
       if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY);
       var dl = molly.designLint();
       dl.bad.forEach(function (m) { fails.push("디자인: " + m); });
+      var sl = molly.secLint(); sl.bad.forEach(function (m) { fails.push("보안: " + m); });
+      if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY);
       document.title = fails.length ? "TEST FAIL: " + fails.join(" / ") : "TEST PASS (" + list.length + "개)";
       var b = document.createElement("div");
       b.id = "test-banner";
       b.style.cssText = "position:sticky;top:0;z-index:99;padding:12px 16px;font-weight:700;color:#fff;background:" + (fails.length ? "#c0362c" : "#13795b");
-      b.textContent = (fails.length ? "자동 점검 실패: " + fails.join(" / ") : "자동 점검 통과 (" + list.length + "개 확인 + 디자인 바닥 기준)") + (dl.warn.length ? " · 참고: " + dl.warn.join(", ") : "");
+      b.textContent = (fails.length ? "자동 점검 실패: " + fails.join(" / ") : "자동 점검 통과 (" + list.length + "개 확인 + 디자인·보안 기준)") + (dl.warn.concat(sl.warn).length ? " · 참고: " + dl.warn.concat(sl.warn).join(", ") : "");
       document.body.prepend(b);
     }
   };

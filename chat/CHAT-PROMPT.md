@@ -21,6 +21,15 @@ Claude나 ChatGPT 같은 **채팅 화면**에서 쓰는 글이에요. 아래 **�
 - **바닥 기준(반드시)**: 입력칸마다 이름표, 버튼 높이 40px 이상, 입력칸 글자 16px 이상, 글자와 배경 대비 4.5:1 이상(큰 글씨 3:1), 휴대폰 폭에서 가로로 안 넘침. 점검 틀의 `designLint`가 이걸 자동으로 확인하고 어기면 `TEST FAIL: 디자인: …`이 나온다. 실패하면 고치고 다시 점검한다.
 - 없는 사실을 지어내지 않는다(가짜 후기, 가짜 숫자, 가짜 로고). 예시 값은 예시라고 표시한다.
 
+## 보안 (만드는 제품이 위험해지지 않게)
+- **사용자가 입력한 글은 HTML이 아니라 글자로만 화면에 넣는다**: `textContent`로 넣거나, `innerHTML`에 넣어야 하면 `& < > " '`를 바꾸는 escape 함수를 거친다. (입력칸에 `<img onerror=…>` 같은 글을 넣어도 화면이 깨지거나 코드가 실행되지 않아야 한다. 점검 틀의 `secLint`가 실제로 이 글을 넣어 보고 실패시킨다.)
+- `eval`, `new Function`, `document.write`, `javascript:` 링크는 쓰지 않는다.
+- **받지 않는 것**: 비밀번호, 주민등록번호, 카드번호·CVC. 이런 입력칸이 필요한 요청이면 이 방식으로 못 만든다고 말하고 대안(입력 없이 계산만 등)을 준다. 계좌번호는 꼭 필요할 때만 받고 저장하지 않는다.
+- 링크 주소는 `http://`·`https://`만 허용한다(그 밖은 막고 쉬운 말로 알린다). 새 창으로 여는 링크에는 `rel="noopener"`를 붙인다.
+- **내려받는 파일(CSV 등)**은 칸이 `=`, `+`, `-`, `@`로 시작하면 앞에 `'`를 붙여 엑셀이 수식으로 실행하지 않게 한다.
+- 입력한 내용을 서버·다른 사이트로 보내지 않는다(폼 `action`에 주소 금지). 저장은 그 브라우저의 `localStorage`만이고, 개인정보가 들어가면 화면에 "이 컴퓨터를 같이 쓰는 사람이 볼 수 있어요"를 한 줄 적는다.
+- 사용자가 "안전한지 점검해 줘"라고 하면 `molly-security` 스킬(없으면 이 절)의 절차로 점검한다.
+
 
 ## 점검 틀 (반드시 그대로 포함)
 아래 두 `<script>` 블록을 파일 안에 **그대로** 넣고, 제품 코드는 그 사이에 `<script>`로 넣어. 마지막에 제품의 점검을 `molly.test("이름", function(){ molly.type(...); molly.click(...); molly.expect(...) })`로 쓰고 `molly.run();`으로 끝내는 `<script>`를 하나 더 넣어.
@@ -75,6 +84,37 @@ window.molly = (function () {
       if (/^"?Inter/i.test(getComputedStyle(document.body).fontFamily)) warn.push("글꼴이 Inter예요(AI 티가 나는 기본값)");
       return { bad: bad, warn: warn };
     },
+    secLint: function () {
+      var bad = [], warn = [];
+      var src = Array.prototype.map.call(document.scripts, function (s) { return s.textContent || ""; }).join("\n").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+      if (/\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(/.test(src)) bad.push("eval, new Function, document.write는 쓰지 않아요(코드가 끼어들 위험)");
+      if (document.querySelector('a[href^="javascript:" i]')) bad.push("javascript: 링크는 쓰지 않아요");
+      if (document.querySelector('form[action^="http" i]')) bad.push("입력한 내용을 다른 곳으로 보내는 폼이에요(밖으로 보내지 않아요)");
+      document.querySelectorAll("input,textarea").forEach(function (e) {
+        var tag = ((e.type || "") + " " + (e.name || "") + " " + (e.id || "") + " " + (e.placeholder || "") + " " + (e.getAttribute("aria-label") || "")).toLowerCase();
+        if (/password|passwd|비밀번호/.test(tag)) bad.push("비밀번호 입력칸은 만들지 않아요");
+        else if (/주민|resident|\bssn\b|카드번호|card.?number|cvc|cvv/.test(tag)) bad.push("주민번호·카드번호는 받지 않아요");
+        else if (/계좌/.test(tag)) warn.push("계좌번호 입력칸이 있어요(저장하지 않는지 확인하세요)");
+      });
+      document.querySelectorAll('a[target="_blank"]').forEach(function (a) { if (!/noopener|noreferrer/.test(a.rel || "")) warn.push('새 창 링크에 rel="noopener"가 없어요'); });
+      // 입력한 글을 HTML로 해석해 화면에 넣는지(XSS) 확인: 위험한 글을 모든 글 입력칸에 넣고 버튼·제출을 눌러 본다
+      var PROBE = '"><img src=x data-molly-probe=1 onerror=window.__mollyXss=1>';
+      var stop = function (ev) { ev.preventDefault(); };
+      window.addEventListener("submit", stop, true);
+      document.querySelectorAll("input,textarea").forEach(function (e) {
+        var t = (e.type || "text").toLowerCase();
+        if (!/^(text|search|url|tel|email|)$/.test(t) && e.tagName !== "TEXTAREA") return;
+        e.value = PROBE; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      document.querySelectorAll("form").forEach(function (f) { try { if (f.requestSubmit) f.requestSubmit(); } catch (x) {} });
+      document.querySelectorAll("button").forEach(function (b) {
+        if (b.disabled || /인쇄|print|다운|내려|복사|copy|download|save as/i.test(b.textContent || "")) return;
+        try { b.click(); } catch (x) {}
+      });
+      window.removeEventListener("submit", stop, true);
+      if (document.querySelector("img[data-molly-probe]") || window.__mollyXss) bad.push("입력한 글을 그대로 HTML로 화면에 넣고 있어요(글자로만 보여 주세요: textContent 또는 escape)");
+      return { bad: bad, warn: warn };
+    },
     run: function () {
       if (location.hash === "#demo") { // 홍보 화면용: 첫 번째 점검(대개 핵심 동작)의 입력을 채운 채로 멈춘다
         try { if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY); if (list[0]) list[0].fn(); } catch (e) {}
@@ -90,11 +130,13 @@ window.molly = (function () {
       if (!document.getElementById("molly-mark") && document.documentElement.getAttribute("data-mark") !== "off") fails.push("맨 아래 몰리 메이커 배지(#molly-mark)가 없어요(사용자가 빼 달라고 했다면 <html data-mark=\"off\">를 붙이세요)");
       var dl = molly.designLint();
       dl.bad.forEach(function (m) { fails.push("디자인: " + m); });
+      var sl = molly.secLint(); sl.bad.forEach(function (m) { fails.push("보안: " + m); });
+      if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY);
       document.title = fails.length ? "TEST FAIL: " + fails.join(" / ") : "TEST PASS (" + list.length + "개)";
       var b = document.createElement("div");
       b.id = "test-banner";
       b.style.cssText = "position:sticky;top:0;z-index:99;padding:12px 16px;font-weight:700;color:#fff;background:" + (fails.length ? "#c0362c" : "#13795b");
-      b.textContent = (fails.length ? "자동 점검 실패: " + fails.join(" / ") : "자동 점검 통과 (" + list.length + "개 확인 + 디자인 바닥 기준)") + (dl.warn.length ? " · 참고: " + dl.warn.join(", ") : "");
+      b.textContent = (fails.length ? "자동 점검 실패: " + fails.join(" / ") : "자동 점검 통과 (" + list.length + "개 확인 + 디자인·보안 기준)") + (dl.warn.concat(sl.warn).length ? " · 참고: " + dl.warn.concat(sl.warn).join(", ") : "");
       document.body.prepend(b);
     }
   };
