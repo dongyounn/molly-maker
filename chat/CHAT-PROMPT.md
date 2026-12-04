@@ -17,6 +17,12 @@ Claude나 ChatGPT 같은 **채팅 화면**에서 쓰는 글이에요. 아래 **�
 ## 디자인 (AI가 만든 티가 나지 않게)
 - **테마를 고른다.** `<html data-theme="…">`에서 제품 성격에 맞는 것 하나: `paper`(종이·서류: 견적서, 문서), `ledger`(장부·표: 재고, 가계부, 정산), `warm`(가게·친근한 도구), `night`(밤에 쓰는 도구), `mono`(인쇄 위주), `clean`(기본). 같은 테마만 반복하지 않는다.
 - **하지 않는다(AI 티 나는 모양)**: 보라→파랑 그라데이션, 카드 안의 카드, 제목마다 위에 놓는 둥근 아이콘 타일, 회색 글씨를 색 배경에 올리기, 모든 걸 가운데 정렬, 이모지로 장식하기. 글꼴은 시스템 글꼴만(Inter 같은 기본값 금지).
+- **방향을 먼저 한 줄로 정한다**(unslop 방식): 만들기 전에 속으로 ① 이 제품이 누구에게 무엇을 해 주는지 한 문장 ② 성격 두세 단어(`차분하고 정확한`, `빠르고 친근한`처럼 구체적으로. **clean, modern, sleek, minimal, premium 같은 말은 모든 템플릿을 가리키니 쓰지 않는다**) ③ 어울리는 재질·장소(종이와 잉크, 장부, 가게 계산대 등 → 테마 고르기) ④ 화면에서 색과 정성을 쏟을 곳 한두 군데(결과 숫자, 표 등)를 정한다. 나머지 틀(버튼, 입력칸, 제목)은 조용하게 둔다.
+- **조용한 틀, 하나의 포인트**: 배경·면·테두리·글자는 한 계열의 중립색으로, 포인트 색은 **주요 행동 하나와 중요한 결과 하나**에만 쓴다. 테두리는 연한 가는 선, 그림자는 작고 중립색으로(**색깔 있는 그림자·빛 번짐(글로우) 금지**). 글자 색 역할은 주·보조·흐림 세 가지만.
+- **이모지를 아이콘이나 장식으로 쓰지 않는다.** 아이콘이 필요하면 인라인 SVG 선 아이콘을 한 가지 크기·두께(16~18px, 선 1.5)로 쓴다.
+- **간격은 4px 단위**로 통일한다. 같은 종류는 같은 크기·같은 간격(목록 행 높이, 카드 안쪽 여백). 같은 묶음 안은 좁게, 묶음 사이는 넓게.
+- **문구는 구체적이고 조용하게**: 느낌표 연발, 외치는 말투, "혁신적인", "스마트한" 같은 빈 말을 쓰지 않는다. 버튼은 동사로 구체적으로("견적서 만들기").
+- 출처: 위 디자인 규칙은 unslop(Damir Sokolovsky, CC BY 4.0, https://github.com/heydamir/unslop)의 원칙을 몰리 메이커에 맞게 줄이고 다시 쓴 것이다(`NOTICE.md`).
 - **화면은 하는 일에 맞춘다.** 계산기는 입력이 먼저 보이고 결과가 눈에 띄게, 접수·목록은 입력 한 줄과 목록이 바로, 견적서는 서류처럼. 주요 행동 버튼은 **하나만** 가장 눈에 띄게 둔다.
 - **바닥 기준(반드시)**: 입력칸마다 이름표, 버튼 높이 40px 이상, 입력칸 글자 16px 이상, 글자와 배경 대비 4.5:1 이상(큰 글씨 3:1), 휴대폰 폭에서 가로로 안 넘침. 점검 틀의 `designLint`가 이걸 자동으로 확인하고 어기면 `TEST FAIL: 디자인: …`이 나온다. 실패하면 고치고 다시 점검한다.
 - 없는 사실을 지어내지 않는다(가짜 후기, 가짜 숫자, 가짜 로고). 예시 값은 예시라고 표시한다.
@@ -78,6 +84,20 @@ window.molly = (function () {
       });
       var last = 0; document.querySelectorAll("h1,h2,h3,h4").forEach(function (h) { var lv = +h.tagName[1]; if (last && lv > last + 1) warn.push("제목 단계를 건너뛰었어요(h" + last + "→h" + lv + ")"); last = lv; });
       if (document.querySelector(".card .card")) warn.push("카드 안에 카드가 있어요");
+      var EMO = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}]/u, emo = 0, shout = 0, glow = 0, gtext = 0;
+      document.querySelectorAll("button,h1,h2,h3,label,th,a,li,p,span,small").forEach(function (e) {
+        if (!vis(e)) return; var own = Array.prototype.filter.call(e.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join("");
+        if (!own.trim()) return; if (EMO.test(own)) emo++; if ((own.match(/!/g) || []).length >= 2 || /^[A-Z0-9 !?]{6,}$/.test(own.trim())) shout++;
+      });
+      document.querySelectorAll("*").forEach(function (e) {
+        var cs = getComputedStyle(e);
+        if (cs.webkitBackgroundClip === "text" || cs.backgroundClip === "text") gtext++;
+        var sh = cs.boxShadow; if (sh && sh !== "none") { var m = sh.match(/rgba?\(([^)]+)\)/); if (m) { var p = m[1].split(",").map(parseFloat); var mx = Math.max(p[0], p[1], p[2]), mn = Math.min(p[0], p[1], p[2]); var blur = parseFloat((sh.replace(/rgba?\([^)]*\)/, "").trim().split(/\s+/)[2]) || 0); if (mx - mn > 60 && blur >= 12) glow++; } }
+      });
+      if (emo) warn.push("이모지를 아이콘·장식으로 쓰고 있어요(" + emo + "곳). 선 아이콘으로 바꾸세요");
+      if (shout) warn.push("느낌표가 많거나 외치는 말투가 있어요(" + shout + "곳)");
+      if (glow) warn.push("색깔 있는 그림자·빛 번짐이 있어요(" + glow + "곳)");
+      if (gtext) warn.push("그라데이션 글자가 있어요(AI 티가 나는 모양)");
       var hue = function (c) { var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.15) return -1; var h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
       var vio = false; document.querySelectorAll("*").forEach(function (e) { var bi = getComputedStyle(e).backgroundImage; if (bi && bi.indexOf("gradient") > -1) { var m = bi.match(/rgba?\([^)]*\)/g) || []; var hs = m.map(function (x) { return hue(rgb(x).c); }); if (hs.some(function (h) { return h >= 255 && h <= 300; }) && hs.some(function (h) { return h >= 200 && h <= 255; })) vio = true; } });
       if (vio) warn.push("보라-파랑 그라데이션이 있어요(AI 티가 나는 대표 모양)");

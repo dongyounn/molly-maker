@@ -107,6 +107,20 @@ window.molly = (function () {
       });
       var last = 0; document.querySelectorAll("h1,h2,h3,h4").forEach(function (h) { var lv = +h.tagName[1]; if (last && lv > last + 1) warn.push("제목 단계를 건너뛰었어요(h" + last + "→h" + lv + ")"); last = lv; });
       if (document.querySelector(".card .card")) warn.push("카드 안에 카드가 있어요");
+      var EMO = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}]/u, emo = 0, shout = 0, glow = 0, gtext = 0;
+      document.querySelectorAll("button,h1,h2,h3,label,th,a,li,p,span,small").forEach(function (e) {
+        if (!vis(e)) return; var own = Array.prototype.filter.call(e.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join("");
+        if (!own.trim()) return; if (EMO.test(own)) emo++; if ((own.match(/!/g) || []).length >= 2 || /^[A-Z0-9 !?]{6,}$/.test(own.trim())) shout++;
+      });
+      document.querySelectorAll("*").forEach(function (e) {
+        var cs = getComputedStyle(e);
+        if (cs.webkitBackgroundClip === "text" || cs.backgroundClip === "text") gtext++;
+        var sh = cs.boxShadow; if (sh && sh !== "none") { var m = sh.match(/rgba?\(([^)]+)\)/); if (m) { var p = m[1].split(",").map(parseFloat); var mx = Math.max(p[0], p[1], p[2]), mn = Math.min(p[0], p[1], p[2]); var blur = parseFloat((sh.replace(/rgba?\([^)]*\)/, "").trim().split(/\s+/)[2]) || 0); if (mx - mn > 60 && blur >= 12) glow++; } }
+      });
+      if (emo) warn.push("이모지를 아이콘·장식으로 쓰고 있어요(" + emo + "곳). 선 아이콘으로 바꾸세요");
+      if (shout) warn.push("느낌표가 많거나 외치는 말투가 있어요(" + shout + "곳)");
+      if (glow) warn.push("색깔 있는 그림자·빛 번짐이 있어요(" + glow + "곳)");
+      if (gtext) warn.push("그라데이션 글자가 있어요(AI 티가 나는 모양)");
       var hue = function (c) { var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.15) return -1; var h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
       var vio = false; document.querySelectorAll("*").forEach(function (e) { var bi = getComputedStyle(e).backgroundImage; if (bi && bi.indexOf("gradient") > -1) { var m = bi.match(/rgba?\([^)]*\)/g) || []; var hs = m.map(function (x) { return hue(rgb(x).c); }); if (hs.some(function (h) { return h >= 255 && h <= 300; }) && hs.some(function (h) { return h >= 200 && h <= 255; })) vio = true; } });
       if (vio) warn.push("보라-파랑 그라데이션이 있어요(AI 티가 나는 대표 모양)");
