@@ -17,7 +17,7 @@ Claude나 ChatGPT 같은 **채팅 화면**에서 쓰는 글이에요. 아래 **�
 ## 디자인 (AI가 만든 티가 나지 않게)
 - **테마를 고른다.** `<html data-theme="…">`에서 제품 성격에 맞는 것 하나: `paper`(종이·서류: 견적서, 문서), `ledger`(장부·표: 재고, 가계부, 정산), `warm`(가게·친근한 도구), `night`(밤에 쓰는 도구), `mono`(인쇄 위주), `clean`(기본). 같은 테마만 반복하지 않는다.
 - **하지 않는다(AI 티 나는 모양)**: 보라→파랑 그라데이션, 카드 안의 카드, 제목마다 위에 놓는 둥근 아이콘 타일, 회색 글씨를 색 배경에 올리기, 모든 걸 가운데 정렬, 이모지로 장식하기. 글꼴은 시스템 글꼴만(Inter 같은 기본값 금지).
-- **방향을 먼저 한 줄로 정한다**(unslop 방식): 만들기 전에 속으로 ① 이 제품이 누구에게 무엇을 해 주는지 한 문장 ② 성격 두세 단어(`차분하고 정확한`, `빠르고 친근한`처럼 구체적으로. **clean, modern, sleek, minimal, premium 같은 말은 모든 템플릿을 가리키니 쓰지 않는다**) ③ 어울리는 재질·장소(종이와 잉크, 장부, 가게 계산대 등 → 테마 고르기) ④ 화면에서 색과 정성을 쏟을 곳 한두 군데(결과 숫자, 표 등)를 정한다. 나머지 틀(버튼, 입력칸, 제목)은 조용하게 둔다.
+- **방향을 먼저 한 줄로 정하고 `<meta name="molly-direction">`에 적는다**(unslop 방식, 필수): 만들기 전에 ① 이 제품이 누구에게 무엇을 해 주는지 한 문장 ② 성격 두세 단어(`차분하고 정확한`, `빠르고 친근한`처럼 구체적으로. **clean, modern, sleek, minimal, premium 같은 말은 모든 템플릿을 가리키니 쓰지 않는다**) ③ 어울리는 재질·장소(종이와 잉크, 장부, 가게 계산대 등 → 테마 고르기) ④ 화면에서 색과 정성을 쏟을 곳 한두 군데(결과 숫자, 표 등)를 정한다. 나머지 틀(버튼, 입력칸, 제목)은 조용하게 둔다.
 - **조용한 틀, 하나의 포인트**: 배경·면·테두리·글자는 한 계열의 중립색으로, 포인트 색은 **주요 행동 하나와 중요한 결과 하나**에만 쓴다. 테두리는 연한 가는 선, 그림자는 작고 중립색으로(**색깔 있는 그림자·빛 번짐(글로우) 금지**). 글자 색 역할은 주·보조·흐림 세 가지만.
 - **이모지를 아이콘이나 장식으로 쓰지 않는다.** 아이콘이 필요하면 인라인 SVG 선 아이콘을 한 가지 크기·두께(16~18px, 선 1.5)로 쓴다.
 - **간격은 4px 단위**로 통일한다. 같은 종류는 같은 크기·같은 간격(목록 행 높이, 카드 안쪽 여백). 같은 묶음 안은 좁게, 묶음 사이는 넓게.
@@ -84,7 +84,7 @@ window.molly = (function () {
       });
       var last = 0; document.querySelectorAll("h1,h2,h3,h4").forEach(function (h) { var lv = +h.tagName[1]; if (last && lv > last + 1) warn.push("제목 단계를 건너뛰었어요(h" + last + "→h" + lv + ")"); last = lv; });
       if (document.querySelector(".card .card")) warn.push("카드 안에 카드가 있어요");
-      var EMO = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}]/u, emo = 0, shout = 0, glow = 0, gtext = 0;
+      var EMO = /[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F2FF}\u{2600}-\u{2712}\u{2719}-\u{27BF}]/u, emo = 0, shout = 0, glow = 0, gtext = 0;
       document.querySelectorAll("button,h1,h2,h3,label,th,a,li,p,span,small").forEach(function (e) {
         if (!vis(e)) return; var own = Array.prototype.filter.call(e.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join("");
         if (!own.trim()) return; if (EMO.test(own)) emo++; if ((own.match(/!/g) || []).length >= 2 || /^[A-Z0-9 !?]{6,}$/.test(own.trim())) shout++;
@@ -94,14 +94,14 @@ window.molly = (function () {
         if (cs.webkitBackgroundClip === "text" || cs.backgroundClip === "text") gtext++;
         var sh = cs.boxShadow; if (sh && sh !== "none") { var m = sh.match(/rgba?\(([^)]+)\)/); if (m) { var p = m[1].split(",").map(parseFloat); var mx = Math.max(p[0], p[1], p[2]), mn = Math.min(p[0], p[1], p[2]); var blur = parseFloat((sh.replace(/rgba?\([^)]*\)/, "").trim().split(/\s+/)[2]) || 0); if (mx - mn > 60 && blur >= 12) glow++; } }
       });
-      if (emo) warn.push("이모지를 아이콘·장식으로 쓰고 있어요(" + emo + "곳). 선 아이콘으로 바꾸세요");
-      if (shout) warn.push("느낌표가 많거나 외치는 말투가 있어요(" + shout + "곳)");
-      if (glow) warn.push("색깔 있는 그림자·빛 번짐이 있어요(" + glow + "곳)");
-      if (gtext) warn.push("그라데이션 글자가 있어요(AI 티가 나는 모양)");
-      var hue = function (c) { var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.15) return -1; var h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
-      var vio = false; document.querySelectorAll("*").forEach(function (e) { var bi = getComputedStyle(e).backgroundImage; if (bi && bi.indexOf("gradient") > -1) { var m = bi.match(/rgba?\([^)]*\)/g) || []; var hs = m.map(function (x) { return hue(rgb(x).c); }); if (hs.some(function (h) { return h >= 255 && h <= 300; }) && hs.some(function (h) { return h >= 200 && h <= 255; })) vio = true; } });
-      if (vio) warn.push("보라-파랑 그라데이션이 있어요(AI 티가 나는 대표 모양)");
-      if (/^"?Inter/i.test(getComputedStyle(document.body).fontFamily)) warn.push("글꼴이 Inter예요(AI 티가 나는 기본값)");
+      // AI 티 점검(unslop 원칙): 이 항목들은 경고가 아니라 실패다 — 디자인 다듬기는 선택이 아니라 필수다
+      if (emo) bad.push("이모지를 아이콘·장식으로 쓰고 있어요(" + emo + "곳). 인라인 SVG 선 아이콘으로 바꾸세요");
+      if (shout) bad.push("느낌표가 많거나 외치는 말투가 있어요(" + shout + "곳). 구체적이고 조용한 문구로 바꾸세요");
+      if (glow) bad.push("색깔 있는 그림자·빛 번짐이 있어요(" + glow + "곳). 작고 중립색인 그림자로 바꾸세요");
+      if (gtext) bad.push("그라데이션 글자가 있어요(AI 티가 나는 모양). 한 가지 글자색으로 바꾸세요");
+      var meta = document.querySelector('meta[name="molly-direction"]'), dir = meta ? (meta.getAttribute("content") || "").trim() : "";
+      if (!dir || /\[바꿀 곳\]/.test(dir) || dir.length < 15) bad.push("디자인 방향 한 줄(<meta name=\"molly-direction\">)을 적어 주세요: 누구에게 무엇을 해 주는지 + 성격 두세 단어 + 어울리는 재질");
+      else if (/\b(clean|modern|sleek|minimal|premium)\b|깔끔|모던|세련|심플|프리미엄|고급스러/i.test(dir)) bad.push("디자인 방향에 clean·modern·minimal·깔끔·모던 같은 흔한 말을 쓰지 마세요(모든 템플릿에 붙는 말이에요). 이 제품만의 구체적인 말로 바꾸세요");
       return { bad: bad, warn: warn };
     },
     secLint: function () {

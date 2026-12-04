@@ -44,16 +44,24 @@ here,t=sys.argv[1],sys.argv[2]
 tpl=open(here+'/templates/app.html',encoding='utf-8').read()
 base='<label for="a">이름</label><input id="a" type="text"><button id="go" type="button">추가</button><div id="out"></div>'
 def make(n,body,js):
-    s=tpl.replace('<div class="card" id="main-card"></div>','<div class="card" id="main-card">'+body+'</div>',1)
+    s=__import__('re').sub(r'(<meta name="molly-direction" content=")[^"]*','\\1시험용 도구를 쓰는 개발자가 보는 화면, 조용하고 정확한 느낌, 종이와 잉크',tpl,count=1).replace('<div class="card" id="main-card"></div>','<div class="card" id="main-card">'+body+'</div>',1)
     s=s.replace("// [바꿀 곳] 명세서의 '넣는 것'에 맞는 화면과 동작",js,1).replace('molly.run();','molly.test("기본",function(){molly.expect(true);});molly.run();',1)
     open(t+'/sec-'+n+'.html','w',encoding='utf-8').write(s)
 make('xss',base,'document.getElementById("go").onclick=function(){document.getElementById("out").innerHTML="<p>"+document.getElementById("a").value+"</p>";};')
 make('safe',base,'document.getElementById("go").onclick=function(){var p=document.createElement("p");p.textContent=document.getElementById("a").value;document.getElementById("out").appendChild(p);};')
 make('eval',base,'document.getElementById("go").onclick=function(){eval("1+1");};')
 make('pw','<label for="p">비밀번호</label><input id="p" type="password"><button id="go" type="button">확인</button>','document.getElementById("go").onclick=function(){};')
+import re
+ok_js='document.getElementById("go").onclick=function(){};'
+make('slop','<h2>🚀 빠른 계산!!!</h2>'+base,ok_js)
+for n,txt in (('nodir','[바꿀 곳] 디자인 방향 한 줄'),('generic','clean modern minimal premium 느낌의 깔끔한 도구입니다')):
+    q=open(t+'/sec-safe.html',encoding='utf-8').read()
+    q=re.sub(r'(<meta name="molly-direction" content=")[^"]*',lambda m:m.group(1)+txt,q,count=1)
+    open(t+'/sec-'+n+'.html','w',encoding='utf-8').write(q)
 PYS
 for n in xss eval pw; do R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=6000 --dump-dom "file://$T/sec-$n.html#test" 2>/dev/null | grep -o '<title>[^<]*' | head -1)"; case "$R" in *"TEST FAIL: 보안"*) true ;; *) false ;; esac; ok "보안 점검이 위험한 제품($n)을 잡음" $?; done
 R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=6000 --dump-dom "file://$T/sec-safe.html#test" 2>/dev/null | grep -o '<title>[^<]*' | head -1)"; case "$R" in *"TEST PASS"*) true ;; *) false ;; esac; ok "보안 점검이 안전한 제품은 통과시킴" $?
+for n in slop nodir generic; do R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=6000 --dump-dom "file://$T/sec-$n.html#test" 2>/dev/null | grep -o '<title>[^<]*' | head -1)"; case "$R" in *"TEST FAIL"*) true ;; *) false ;; esac; ok "디자인 점검이 AI 티·방향 누락($n)을 실패로 잡음" $?; done
 fi
 # 보안 점검(2026-12-03): 명세서 미리보기, 끊긴 다운로드는 아무것도 실행하지 않음
 printf '%s' "$OUT" >/dev/null
