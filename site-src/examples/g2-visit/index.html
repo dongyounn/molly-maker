@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="molly-direction" content="방문 기록을 남기는 소규모 사무실 담당자 화면, 조용하고 믿음직한, 장부 종이">
 <title>방문 접수 목록</title>
 <style>
 :root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--sub:#5b657a;--acc:#2f5bea;--ok:#13795b;--bad:#c0362c;--line:#d8dce6;--radius:14px;--font:-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
@@ -160,10 +161,24 @@ window.molly = (function () {
       });
       var last = 0; document.querySelectorAll("h1,h2,h3,h4").forEach(function (h) { var lv = +h.tagName[1]; if (last && lv > last + 1) warn.push("제목 단계를 건너뛰었어요(h" + last + "→h" + lv + ")"); last = lv; });
       if (document.querySelector(".card .card")) warn.push("카드 안에 카드가 있어요");
-      var hue = function (c) { var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.15) return -1; var h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
-      var vio = false; document.querySelectorAll("*").forEach(function (e) { var bi = getComputedStyle(e).backgroundImage; if (bi && bi.indexOf("gradient") > -1) { var m = bi.match(/rgba?\([^)]*\)/g) || []; var hs = m.map(function (x) { return hue(rgb(x).c); }); if (hs.some(function (h) { return h >= 255 && h <= 300; }) && hs.some(function (h) { return h >= 200 && h <= 255; })) vio = true; } });
-      if (vio) warn.push("보라-파랑 그라데이션이 있어요(AI 티가 나는 대표 모양)");
-      if (/^"?Inter/i.test(getComputedStyle(document.body).fontFamily)) warn.push("글꼴이 Inter예요(AI 티가 나는 기본값)");
+      var EMO = /[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F2FF}\u{2600}-\u{2712}\u{2719}-\u{27BF}]/u, emo = 0, shout = 0, glow = 0, gtext = 0;
+      document.querySelectorAll("button,h1,h2,h3,label,th,a,li,p,span,small").forEach(function (e) {
+        if (!vis(e)) return; var own = Array.prototype.filter.call(e.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join("");
+        if (!own.trim()) return; if (EMO.test(own)) emo++; if ((own.match(/!/g) || []).length >= 2 || /^[A-Z0-9 !?]{6,}$/.test(own.trim())) shout++;
+      });
+      document.querySelectorAll("*").forEach(function (e) {
+        var cs = getComputedStyle(e);
+        if (cs.webkitBackgroundClip === "text" || cs.backgroundClip === "text") gtext++;
+        var sh = cs.boxShadow; if (sh && sh !== "none") { var m = sh.match(/rgba?\(([^)]+)\)/); if (m) { var p = m[1].split(",").map(parseFloat); var mx = Math.max(p[0], p[1], p[2]), mn = Math.min(p[0], p[1], p[2]); var blur = parseFloat((sh.replace(/rgba?\([^)]*\)/, "").trim().split(/\s+/)[2]) || 0); if (mx - mn > 60 && blur >= 12) glow++; } }
+      });
+      // AI 티 점검(unslop 원칙): 이 항목들은 경고가 아니라 실패다 — 디자인 다듬기는 선택이 아니라 필수다
+      if (emo) bad.push("이모지를 아이콘·장식으로 쓰고 있어요(" + emo + "곳). 인라인 SVG 선 아이콘으로 바꾸세요");
+      if (shout) bad.push("느낌표가 많거나 외치는 말투가 있어요(" + shout + "곳). 구체적이고 조용한 문구로 바꾸세요");
+      if (glow) bad.push("색깔 있는 그림자·빛 번짐이 있어요(" + glow + "곳). 작고 중립색인 그림자로 바꾸세요");
+      if (gtext) bad.push("그라데이션 글자가 있어요(AI 티가 나는 모양). 한 가지 글자색으로 바꾸세요");
+      var meta = document.querySelector('meta[name="molly-direction"]'), dir = meta ? (meta.getAttribute("content") || "").trim() : "";
+      if (!dir || /\[바꿀 곳\]/.test(dir) || dir.length < 15) bad.push("디자인 방향 한 줄(<meta name=\"molly-direction\">)을 적어 주세요: 누구에게 무엇을 해 주는지 + 성격 두세 단어 + 어울리는 재질");
+      else if (/\b(clean|modern|sleek|minimal|premium)\b|깔끔|모던|세련|심플|프리미엄|고급스러/i.test(dir)) bad.push("디자인 방향에 clean·modern·minimal·깔끔·모던 같은 흔한 말을 쓰지 마세요(모든 템플릿에 붙는 말이에요). 이 제품만의 구체적인 말로 바꾸세요");
       return { bad: bad, warn: warn };
     },
     secLint: function () {
@@ -199,20 +214,21 @@ window.molly = (function () {
     },
     run: function () {
       if (location.hash === "#demo") { // 홍보 화면용: 첫 번째 점검(대개 핵심 동작)의 입력을 채운 채로 멈춘다
-        try { if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY); if (list[0]) list[0].fn(); } catch (e) {}
+        try { try { try { if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY); } catch (e) {} } catch (e2) {} if (list[0]) list[0].fn(); } catch (e) {}
         setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 50);
         return;
       }
       if (location.hash !== "#test") return;
-      localStorage.removeItem(typeof APP_KEY === "string" ? APP_KEY : "");
+      try { localStorage.removeItem(typeof APP_KEY === "string" ? APP_KEY : ""); } catch (e) {}
       var fails = [];
       if (list.length === 0) fails.push("점검 항목이 하나도 없어요");
       list.forEach(function (t) { try { t.fn(); } catch (e) { fails.push(t.name + ": " + e.message); } });
-      if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY);
+      try { if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY); } catch (e) {}
+      if (!document.getElementById("molly-mark") && document.documentElement.getAttribute("data-mark") !== "off") fails.push("맨 아래 몰리 메이커 배지(#molly-mark)가 없어요(사용자가 빼 달라고 했다면 <html data-mark=\"off\">를 붙이세요)");
       var dl = molly.designLint();
       dl.bad.forEach(function (m) { fails.push("디자인: " + m); });
       var sl = molly.secLint(); sl.bad.forEach(function (m) { fails.push("보안: " + m); });
-      if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY);
+      try { if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY); } catch (e) {}
       document.title = fails.length ? "TEST FAIL: " + fails.join(" / ") : "TEST PASS (" + list.length + "개)";
       var b = document.createElement("div");
       b.id = "test-banner";
