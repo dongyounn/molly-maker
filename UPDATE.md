@@ -15,7 +15,9 @@
 1. 터미널에서 `claude plugin marketplace update molly-maker` 를 실행하고, 이어서 `claude plugin update molly-maker@molly-maker` 를 실행해.
 2. 내 컴퓨터에 ~/molly-work/molly-maker 폴더가 있다면 https://molly-maker.vercel.app/kit.zip 을 받아 그 폴더에 풀어서 덮어써. 그 안의 output 폴더(내가 만든 제품)와 specs 폴더는 절대 지우거나 건드리지 마.
 
-끝나면 쉬운 말로 알려 줘: 새 버전 번호(0.7.12가 맞는지), 그리고 내가 Claude Code를 껐다 켜야 하는지. 막히면 https://github.com/dongyounn/molly-maker/blob/master/INSTALL.md 를 읽고 이어서 해 줘.
+(윈도우에서 PowerShell이 `claude`나 `npx` 실행을 막으면 `cmd /c claude ...`, `cmd /c npx ...`처럼 cmd로 실행해. 폴더 경로는 그 컴퓨터 방식으로 바꿔서 해.)
+
+끝나면 쉬운 말로 알려 줘: 새 버전 번호(0.7.13이 맞는지), 그리고 내가 Claude Code를 껐다 켜야 하는지. 막히면 https://github.com/dongyounn/molly-maker/blob/master/INSTALL.md 를 읽고 이어서 해 줘.
 ```
 
 ### Codex 전용
@@ -24,6 +26,8 @@
 
 1. 터미널에서 `npx skills add dongyounn/molly-maker -g -y --agent codex` 를 실행해(같은 명령이 최신 판으로 덮어써 줘. 내가 설치한 다른 스킬은 건드리지 마).
 2. 내 컴퓨터에 ~/molly-work/molly-maker 폴더가 있다면 https://molly-maker.vercel.app/kit.zip 을 받아 그 폴더에 풀어서 덮어써. 그 안의 output 폴더(내가 만든 제품)와 specs 폴더는 절대 지우거나 건드리지 마.
+
+(윈도우에서 PowerShell이 `npx` 실행을 막으면 `cmd /c npx ...`처럼 cmd로 실행해. 폴더 경로는 그 컴퓨터 방식으로 바꿔서 해.)
 
 끝나면 쉬운 말로 알려 줘: 무엇이 갱신됐는지, 그리고 내가 Codex를 껐다 켜야 하는지. 막히면 https://github.com/dongyounn/molly-maker/blob/master/INSTALL.md 를 읽고 이어서 해 줘.
 ```
