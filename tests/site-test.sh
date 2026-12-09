@@ -58,9 +58,16 @@ for n,txt in (('nodir','[바꿀 곳] 디자인 방향 한 줄'),('generic','clea
     q=open(t+'/sec-safe.html',encoding='utf-8').read()
     q=re.sub(r'(<meta name="molly-direction" content=")[^"]*',lambda m:m.group(1)+txt,q,count=1)
     open(t+'/sec-'+n+'.html','w',encoding='utf-8').write(q)
+q=open(t+'/sec-safe.html',encoding='utf-8').read()
+nof=re.sub(r'<footer id="molly-mark">.*?</footer>','',q,flags=re.S)
+open(t+'/sec-nomark.html','w',encoding='utf-8').write(nof)
+open(t+'/sec-offai.html','w',encoding='utf-8').write(nof.replace('<html ','<html data-mark="off" ',1))
+open(t+'/sec-offuser.html','w',encoding='utf-8').write(nof.replace('<html ','<html data-mark="off" data-mark-by="user" ',1))
 PYS
 for n in xss eval pw; do R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=6000 --dump-dom "file://$T/sec-$n.html#test" 2>/dev/null | grep -o '<title>[^<]*' | head -1)"; case "$R" in *"TEST FAIL: 보안"*) true ;; *) false ;; esac; ok "보안 점검이 위험한 제품($n)을 잡음" $?; done
 R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=6000 --dump-dom "file://$T/sec-safe.html#test" 2>/dev/null | grep -o '<title>[^<]*' | head -1)"; case "$R" in *"TEST PASS"*) true ;; *) false ;; esac; ok "보안 점검이 안전한 제품은 통과시킴" $?
+for n in nomark offai; do R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=6000 --dump-dom "file://$T/sec-$n.html#test" 2>/dev/null | grep -o '<title>[^<]*' | head -1)"; case "$R" in *"TEST FAIL"*) true ;; *) false ;; esac; ok "배지가 없으면 실패(사용자 요청 표시 없이 끈 경우 포함: $n)" $?; done
+R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=6000 --dump-dom "file://$T/sec-offuser.html#test" 2>/dev/null | grep -o '<title>[^<]*' | head -1)"; case "$R" in *"TEST PASS"*) true ;; *) false ;; esac; ok "사용자가 빼 달라고 한 표시가 있으면 배지 없이 통과" $?
 for n in slop nodir generic; do R="$("$CH" --headless=new --disable-gpu --virtual-time-budget=6000 --dump-dom "file://$T/sec-$n.html#test" 2>/dev/null | grep -o '<title>[^<]*' | head -1)"; case "$R" in *"TEST FAIL"*) true ;; *) false ;; esac; ok "디자인 점검이 AI 티·방향 누락($n)을 실패로 잡음" $?; done
 fi
 # 보안 점검(2026-12-03): 명세서 미리보기, 끊긴 다운로드는 아무것도 실행하지 않음

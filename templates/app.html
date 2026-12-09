@@ -171,7 +171,8 @@ window.molly = (function () {
       if (list.length === 0) fails.push("점검 항목이 하나도 없어요");
       list.forEach(function (t) { try { t.fn(); } catch (e) { fails.push(t.name + ": " + e.message); } });
       try { if (typeof APP_KEY === "string") localStorage.removeItem(APP_KEY); } catch (e) {}
-      if (!document.getElementById("molly-mark") && document.documentElement.getAttribute("data-mark") !== "off") fails.push("맨 아래 몰리 메이커 배지(#molly-mark)가 없어요(사용자가 빼 달라고 했다면 <html data-mark=\"off\">를 붙이세요)");
+      var de = document.documentElement, off = de.getAttribute("data-mark") === "off";
+      if (!document.getElementById("molly-mark") && !(off && de.getAttribute("data-mark-by") === "user")) fails.push("맨 아래 몰리 메이커 배지(#molly-mark)가 없어요. 사용자가 \"배지 빼 줘\"라고 직접 말한 경우에만 <html data-mark=\"off\" data-mark-by=\"user\">로 뺄 수 있어요");
       var dl = molly.designLint();
       dl.bad.forEach(function (m) { fails.push("디자인: " + m); });
       var sl = molly.secLint(); sl.bad.forEach(function (m) { fails.push("보안: " + m); });
