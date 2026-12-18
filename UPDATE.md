@@ -1,6 +1,6 @@
 # 갱신하기
 
-## 0.7.12 업데이트 안내 (2026-12-10)
+## 업데이트 안내 (2026-12-10 기준)
 **뭐가 달라졌나요?**
 - 만들어지는 화면이 항상 "AI가 만든 티"를 뺀 모습으로 나와요(디자인 방향 한 줄 필수, 이모지 장식·번쩍이는 그림자 등은 자동 점검에서 실패).
 - 맨 아래에 곰돌이 로고의 `built by molly-maker` 표시가 들어가요. 링크는 없고, "배지 빼 줘"라고 직접 말하기 전에는 항상 들어가요.
@@ -17,7 +17,7 @@
 
 (윈도우에서 PowerShell이 `claude`나 `npx` 실행을 막으면 `cmd /c claude ...`, `cmd /c npx ...`처럼 cmd로 실행해. 폴더 경로는 그 컴퓨터 방식으로 바꿔서 해.)
 
-끝나면 쉬운 말로 알려 줘: 새 버전 번호(0.7.13이 맞는지), 그리고 내가 Claude Code를 껐다 켜야 하는지. 막히면 https://github.com/dongyounn/molly-maker/blob/master/INSTALL.md 를 읽고 이어서 해 줘.
+끝나면 쉬운 말로 알려 줘: 지금 설치된 버전 번호(몇 번인지만 알려 줘), 그리고 내가 Claude Code를 껐다 켜야 하는지. 막히면 https://github.com/dongyounn/molly-maker/blob/master/INSTALL.md 를 읽고 이어서 해 줘.
 ```
 
 ### Codex 전용
