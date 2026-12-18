@@ -1,0 +1,11 @@
+/* 정보가 많은 화면(상황판·목록·표)용: PC에서 가운데 좁게 몰리지 않게 사이드바 + 본문으로 나눈다. 휴대폰 폭은 그대로다.
+   쓰는 법: <main id="app" class="split"> 안에 h1, .sub, <nav>, <div id="content"> 순서로 둔다. 템플릿의 main(560px) 대신 적용된다. */
+@media(min-width:900px){
+ main.split{max-width:1120px;padding:32px 32px 48px;display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:40px;grid-template-rows:auto auto auto 1fr;align-items:start}
+ main.split>h1,main.split>.sub{grid-column:1}
+ main.split>nav{grid-column:1;display:flex;flex-direction:column;gap:6px;position:sticky;top:24px}
+ main.split>#content{grid-column:2;grid-row:1/5;max-width:780px}
+}
+@media(min-width:1400px){main.split{max-width:1280px;grid-template-columns:240px minmax(0,1fr)}main.split>#content{max-width:860px}}
+/* 말풍선·카드를 flex/grid 안에 둘 때: 긴 주소나 글이 폭을 밀어내지 않게 */
+.flex-child{min-width:0;overflow-wrap:anywhere}

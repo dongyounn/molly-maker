@@ -1,0 +1,7 @@
+/* markdown.js 와 같이 쓴다. 글을 담는 상자의 클래스를 .bub 로 맞추거나 바꿔 쓴다. */
+.bub{white-space:normal;line-height:1.8;overflow-wrap:anywhere}.bub .gap{height:8px}.bub .h{font-weight:700;margin-top:4px}.bub b{font-weight:700}
+.bub code{background:#efe8d8;border-radius:4px;padding:1px 5px;font-size:14px}.bub a{color:var(--acc);word-break:break-all}
+.bub .li{display:flex;gap:6px}.bub .li i{font-style:normal;color:var(--sub);flex:none;min-width:1.2em}
+.bub .qt{border-left:3px solid var(--line);padding-left:10px;color:var(--sub)}.bub hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}.tag{font-size:13px;font-weight:700;background:#ece7da;color:var(--sub);border-radius:999px;padding:1px 9px}
+.tbl{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:4px 0}.tr{display:flex}.tr span{flex:1;padding:4px 8px;border-bottom:1px solid var(--line);min-width:0;word-break:break-word}.tr:last-child span{border-bottom:0}
